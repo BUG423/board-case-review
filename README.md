@@ -6,7 +6,7 @@
 
 硬件工程师拿到 PCB，结构工程师给出壳体约束。这个 Agent 从专业版工程中读取真实焊盘和安装孔，找出不匹配的地方，再按允许修改的尺寸选择工具。每次修改只写新的约束副本，重新读取原板，用最坏公差再次验收。
 
-[下载离线实验页](https://raw.githubusercontent.com/BUG423/board-case-review/main/workshop.html) · [演示视频 · 2:08](https://raw.githubusercontent.com/BUG423/board-case-review/main/walkthrough.mp4) · [分章与字幕](VIDEO.md) · [三组模型实测](evidence/README.md) · [嘉立创原生样板](native/Coupon) · [评审记录](REVIEW.md)
+[下载离线实验页](https://raw.githubusercontent.com/BUG423/board-case-review/main/workshop.html) · [演示视频 · 2:08](https://raw.githubusercontent.com/BUG423/board-case-review/main/walkthrough.mp4) · [分章与字幕](VIDEO.md) · [多厂商实测](evidence/README.md) · [嘉立创原生样板](native/Coupon) · [评审记录](REVIEW.md)
 
 ![三次开窗与单侧余量](overview.svg)
 
@@ -63,7 +63,7 @@ node assist.js cases/widen.json cases/tolerance.json --local=qwen2.5-1.5b-instru
 node pilot.js replay check-openai.json evidence/openai.json
 ~~~
 
-模型选择工具，不负责确定毫米数。OpenAI、Qwen 和 MiniCPM 在同一版本、同一套 8 个公开开发案例上各命中 8 个工具动作。批量数值提示与逐条短句适配器不同，结果不代表模型能力排名，也不代表处理了 8 个故障。仅两个案例实际产生名义修订，一个对照无需改动，五个需人工核对。支持本地推理；私有板切勿放进公开仓库。
+模型选择工具，不负责确定毫米数。OpenAI、Qwen、MiniCPM、GLM、InternLM 和 LFM2 在同一套 8 个公开开发案例上各命中 8 个工具动作。批量数值提示与逐条短句适配器不同，结果不代表模型能力排名，也不代表处理了 8 个故障。仅两个案例实际产生名义修订，一个对照无需改动，五个需人工核对。支持本地推理；私有板切勿放进公开仓库。
 
 ## 目标验收表
 

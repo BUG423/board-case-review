@@ -16,13 +16,21 @@ const label = x => typeof x === 'string' && x.trim() === x && x.length > 0 &&
 const record = x => x && typeof x === 'object' && !Array.isArray(x)
 const fingerprint = x => hash(JSON.stringify(x))
 
-// These two original model names and GGUF digests come from the documented
+// These original model names and GGUF digests come from the documented
 // development runs. No weights are downloaded or read by this command.
 const known = new Map([
+  ["internlm2_5-1_8b-chat","ceb5ea45cddf01b024f6d5d082bcac2d3fffbc62e72fcfa543cfc6f84b805873"],
+  ["Glm Edge 1.5b Chat","c78e1b978b44cd4d88d4bdc81ada1ca26b0089c502704c4e527ff6dc11e08f75"],
+  ["LFM2 1.2B","55175400e3f509a9616227afeffd58d87e80b9f628a5d3d54ada884d85221fed"],
   ['qwen2.5-1.5b-instruct','6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e'],
   ['MiniCPM','11a358c270cb39f9b36ae9a227eee30c11dd9a93fc8161c395800fc4398063d1']
 ])
 const published = new Map([
+  ["qwen-explicit.json",["local-gguf","qwen2.5-1.5b-instruct"]],
+  ["minicpm-explicit.json",["local-gguf","MiniCPM"]],
+  ["internlm-explicit.json",["local-gguf","internlm2_5-1_8b-chat"]],
+  ["glm-explicit.json",["local-gguf","Glm Edge 1.5b Chat"]],
+  ["lfm-explicit.json",["local-gguf","LFM2 1.2B"]],
   ['openai.json', ['openai', 'gpt-6.3-astra']],
   ['qwen.json', ['local-gguf', 'qwen2.5-1.5b-instruct']],
   ['minicpm.json', ['local-gguf', 'MiniCPM']]
@@ -40,6 +48,7 @@ function validateMetadata(r) {
   assert(Array.isArray(r.rows) && r.rows.length && Array.isArray(r.results) &&
     r.results.length === r.rows.length && record(r.choices), '测量、结果或动作缺失')
   if (r.provider === 'openai') {
+    assert(!Object.hasOwn(r,'adapter'),'云端不得声明本地提示器')
     assert(/^OpenAI Codex v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(r.runtime), 'Codex 运行器名称或版本无效')
     assert(!Object.hasOwn(r,'weights') && !Object.hasOwn(r,'messages'), '云端记录混入本地模型字段')
     assert(!known.has(r.model), '模型与运行方式不一致')
@@ -77,7 +86,7 @@ function build(names = defaults, root = path.join(__dirname,'evidence')) {
   assert(Array.isArray(names) && names.length, '清单不能为空')
   const files = names.map(filename).sort()
   assert.equal(new Set(files.map(s=>s.toLowerCase())).size, files.length, '记录文件重复')
-  const {suite, facts, prompt, describe, validate} = require('./pilot')
+  const {suite, facts, prompt, adapter, validate} = require('./pilot')
   const batch = suite.map(s => run(sample,load(path.join(__dirname,'cases',s+'.json'))))
   const rows = batch.map(facts)
   const input = prompt(rows)
@@ -93,7 +102,7 @@ function build(names = defaults, root = path.join(__dirname,'evidence')) {
     assert.equal(r.request, request, '公共提示已变化')
     assert.deepEqual(r.rows, rows, '原始测量与样板不符')
     const local = r.provider === 'local-gguf'
-    if (local) assert.deepEqual(r.messages, rows.map(describe), '实际逐题提示已变化')
+    if (local) assert.deepEqual(r.messages, rows.map(adapter(r.adapter)), '实际逐题提示已变化')
     const actual = validate(sample,batch,r.choices)
     assert.deepEqual(r.results, actual, '结果、授权、修订或未决项不一致')
     return {

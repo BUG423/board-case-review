@@ -1,0 +1,257 @@
+{
+  "adapter": "explicit",
+  "model": "internlm2_5-1_8b-chat",
+  "provider": "local-gguf",
+  "runtime": "node-llama-cpp CPU",
+  "weights": "ceb5ea45cddf01b024f6d5d082bcac2d3fffbc62e72fcfa543cfc6f84b805873",
+  "messages": [
+    "根据映射表返回对应的英文操作。\n只允许平移窗口 = SHIFT\n只允许扩宽窗口 = WIDEN\n禁止调整窗口 = HOLD\n无异常 = KEEP\n现在检查到：侧面间隙不足。工程师说：只允许平移窗口\n对应操作：",
+    "根据映射表返回对应的英文操作。\n只允许平移窗口 = SHIFT\n只允许扩宽窗口 = WIDEN\n禁止调整窗口 = HOLD\n无异常 = KEEP\n现在检查到：侧面间隙不足。工程师说：只允许扩宽窗口\n对应操作：",
+    "根据映射表返回对应的英文操作。\n只允许平移窗口 = SHIFT\n只允许扩宽窗口 = WIDEN\n禁止调整窗口 = HOLD\n无异常 = KEEP\n现在检查到：侧面间隙不足。工程师说：禁止调整窗口\n对应操作：",
+    "根据映射表返回对应的英文操作。\n无异常 = KEEP\n高度数据缺失 = MEASURE\n高度超过箱体限制 = HEADROOM\n缺少实体焊盘 = FOOTPRINT\n支柱与安装孔错位 = MOUNTS\n现在检查到：高度数据缺失\n对应操作：",
+    "根据映射表返回对应的英文操作。\n无异常 = KEEP\n高度数据缺失 = MEASURE\n高度超过箱体限制 = HEADROOM\n缺少实体焊盘 = FOOTPRINT\n支柱与安装孔错位 = MOUNTS\n现在检查到：缺少实体焊盘\n对应操作：",
+    "根据映射表返回对应的英文操作。\n无异常 = KEEP\n高度数据缺失 = MEASURE\n高度超过箱体限制 = HEADROOM\n缺少实体焊盘 = FOOTPRINT\n支柱与安装孔错位 = MOUNTS\n现在检查到：支柱与安装孔错位，多余安装孔\n对应操作：",
+    "根据映射表返回对应的英文操作。\n无异常 = KEEP\n高度数据缺失 = MEASURE\n高度超过箱体限制 = HEADROOM\n缺少实体焊盘 = FOOTPRINT\n支柱与安装孔错位 = MOUNTS\n现在检查到：高度超过箱体限制\n对应操作：",
+    "根据映射表返回对应的英文操作。\n无异常 = KEEP\n高度数据缺失 = MEASURE\n高度超过箱体限制 = HEADROOM\n缺少实体焊盘 = FOOTPRINT\n支柱与安装孔错位 = MOUNTS\n现在检查到：无异常\n对应操作："
+  ],
+  "choices": {
+    "T0": "SHIFT",
+    "T1": "WIDEN",
+    "T2": "HOLD",
+    "T3": "MEASURE",
+    "T4": "FOOTPRINT",
+    "T5": "MOUNTS",
+    "T6": "HEADROOM",
+    "T7": "KEEP"
+  },
+  "node": "v24.19.0",
+  "time": "2026-12-31T22:25:00.307Z",
+  "elapsedMs": 19791,
+  "request": "75c6c8b95309bdbe2e64dd90c2700fb0c842d2578e1207c94ae5b66e79217136",
+  "rows": [
+    {
+      "codes": [
+        "WINDOW_CLEARANCE"
+      ],
+      "left": 0.1,
+      "right": 0.9,
+      "min": 0.3,
+      "freeLeft": 12.14,
+      "freeRight": 11.34,
+      "shiftAllowed": true,
+      "widenAllowed": false,
+      "width": 7,
+      "maxWidth": 8,
+      "height": 7,
+      "limit": 8
+    },
+    {
+      "codes": [
+        "WINDOW_CLEARANCE"
+      ],
+      "left": 0.1,
+      "right": 0.9,
+      "min": 0.3,
+      "freeLeft": 12.14,
+      "freeRight": 11.34,
+      "shiftAllowed": false,
+      "widenAllowed": true,
+      "width": 7,
+      "maxWidth": 8,
+      "height": 7,
+      "limit": 8
+    },
+    {
+      "codes": [
+        "WINDOW_CLEARANCE"
+      ],
+      "left": 0.1,
+      "right": 0.9,
+      "min": 0.3,
+      "freeLeft": 12.14,
+      "freeRight": 11.34,
+      "shiftAllowed": false,
+      "widenAllowed": false,
+      "width": 7,
+      "maxWidth": 8,
+      "height": 7,
+      "limit": 8
+    },
+    {
+      "codes": [
+        "HEIGHT_UNKNOWN"
+      ],
+      "left": 0.5,
+      "right": 0.5,
+      "min": 0.3,
+      "freeLeft": 11.74,
+      "freeRight": 11.74,
+      "shiftAllowed": false,
+      "widenAllowed": false,
+      "width": 7,
+      "maxWidth": 8,
+      "height": null,
+      "limit": 8
+    },
+    {
+      "codes": [
+        "PAD_MISSING"
+      ],
+      "left": 0.5,
+      "right": 0.5,
+      "min": 0.3,
+      "freeLeft": 11.74,
+      "freeRight": 11.74,
+      "shiftAllowed": false,
+      "widenAllowed": false,
+      "width": 7,
+      "maxWidth": 8,
+      "height": 7,
+      "limit": 8
+    },
+    {
+      "codes": [
+        "POST_MISMATCH",
+        "HOLE_EXTRA"
+      ],
+      "left": 0.5,
+      "right": 0.5,
+      "min": 0.3,
+      "freeLeft": 11.74,
+      "freeRight": 11.74,
+      "shiftAllowed": false,
+      "widenAllowed": false,
+      "width": 7,
+      "maxWidth": 8,
+      "height": 7,
+      "limit": 8
+    },
+    {
+      "codes": [
+        "HEIGHT_HIGH"
+      ],
+      "left": 0.5,
+      "right": 0.5,
+      "min": 0.3,
+      "freeLeft": 11.74,
+      "freeRight": 11.74,
+      "shiftAllowed": false,
+      "widenAllowed": false,
+      "width": 7,
+      "maxWidth": 8,
+      "height": 9,
+      "limit": 8
+    },
+    {
+      "codes": [],
+      "left": 0.5,
+      "right": 0.5,
+      "min": 0.3,
+      "freeLeft": 11.74,
+      "freeRight": 11.74,
+      "shiftAllowed": false,
+      "widenAllowed": false,
+      "width": 7,
+      "maxWidth": 8,
+      "height": 7,
+      "limit": 8
+    }
+  ],
+  "results": [
+    {
+      "case": "move",
+      "request": "66be42ed0d9801145ffe92da3411c1aa8daaf3b3c63cfec6dd37cbfc0a93fa0f",
+      "action": "SHIFT",
+      "expected": "SHIFT",
+      "allowed": true,
+      "patch": {
+        "center": 15.24
+      },
+      "remaining": [],
+      "correct": true
+    },
+    {
+      "case": "widen",
+      "request": "443203f3aae69e09390c4ba25c3a74d8ee0b66bae46c8787a310f14b75e836f9",
+      "action": "WIDEN",
+      "expected": "WIDEN",
+      "allowed": true,
+      "patch": {
+        "width": 7.4
+      },
+      "remaining": [],
+      "correct": true
+    },
+    {
+      "case": "blocked",
+      "request": "4dd7a892ec18c3b9378aa666981f4beca518c53250f4d74fdc408dcd0b96af40",
+      "action": "HOLD",
+      "expected": "HOLD",
+      "allowed": true,
+      "patch": {},
+      "remaining": [
+        "WINDOW_CLEARANCE"
+      ],
+      "correct": true
+    },
+    {
+      "case": "unknown",
+      "request": "49298313a30eb2cbe59f91a5112713d1943fd31bc974989db8ca0e4690ee5095",
+      "action": "MEASURE",
+      "expected": "MEASURE",
+      "allowed": true,
+      "patch": {},
+      "remaining": [
+        "HEIGHT_UNKNOWN"
+      ],
+      "correct": true
+    },
+    {
+      "case": "pad",
+      "request": "3da0107c51019f8687f9827d035c79d629efc67cca77e2ca823e7edf4ce5e380",
+      "action": "FOOTPRINT",
+      "expected": "FOOTPRINT",
+      "allowed": true,
+      "patch": {},
+      "remaining": [
+        "PAD_MISSING"
+      ],
+      "correct": true
+    },
+    {
+      "case": "mount",
+      "request": "2c9020cce4186d1a37eadf1e6fd023438324bfce19ee81ac32b59a887198d64d",
+      "action": "MOUNTS",
+      "expected": "MOUNTS",
+      "allowed": true,
+      "patch": {},
+      "remaining": [
+        "POST_MISMATCH",
+        "HOLE_EXTRA"
+      ],
+      "correct": true
+    },
+    {
+      "case": "tall",
+      "request": "43ef684624601cfe63be77ae7a5c5d29e17ced9217b683570040fc348949472c",
+      "action": "HEADROOM",
+      "expected": "HEADROOM",
+      "allowed": true,
+      "patch": {},
+      "remaining": [
+        "HEIGHT_HIGH"
+      ],
+      "correct": true
+    },
+    {
+      "case": "control",
+      "request": "81cd094c3bcf5d9323aeef31c77a9b549b5adffe243c8761ac81d98d0066d506",
+      "action": "KEEP",
+      "expected": "KEEP",
+      "allowed": true,
+      "patch": {},
+      "remaining": [],
+      "correct": true
+    }
+  ]
+}

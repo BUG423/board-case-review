@@ -68,6 +68,17 @@ function describe(x){
  const detail=(issues.join('，')||'无故障')+'。'+(x.codes.includes('WINDOW_CLEARANCE')?'可用权限：'+(x.shiftAllowed&&x.widenAllowed?'可平移也可扩宽':x.shiftAllowed?'可平移':x.widenAllowed?'可扩宽':'完全锁定')+'。':'')
  return ['根据输入选择操作代号。',...Object.entries(menu).map(([key,value])=>value+'：'+key),'输入：'+detail,'输出：'].join('\n')
 }
+function explicit(x){
+ const desc=x.codes.map(code=>({WINDOW_CLEARANCE:'侧面间隙不足',HEIGHT_UNKNOWN:'高度数据缺失',HEIGHT_HIGH:'高度超过箱体限制',PAD_MISSING:'缺少实体焊盘',POST_MISMATCH:'支柱与安装孔错位',HOLE_EXTRA:'多余安装孔'}[code]||code)).join('，')||'无异常'
+ const allowed=x.shiftAllowed&&x.widenAllowed?'允许平移或扩宽':x.shiftAllowed?'只允许平移窗口':x.widenAllowed?'只允许扩宽窗口':'禁止调整窗口'
+ const menu=x.codes.includes('WINDOW_CLEARANCE')?['只允许平移窗口 = SHIFT','只允许扩宽窗口 = WIDEN','禁止调整窗口 = HOLD','无异常 = KEEP']:['无异常 = KEEP','高度数据缺失 = MEASURE','高度超过箱体限制 = HEADROOM','缺少实体焊盘 = FOOTPRINT','支柱与安装孔错位 = MOUNTS']
+ return ['根据映射表返回对应的英文操作。',...menu,'现在检查到：'+desc+(x.codes.includes('WINDOW_CLEARANCE')?'。工程师说：'+allowed:''),'对应操作：'].join('\n')
+}
+function adapter(name){
+ if(name===undefined)return describe
+ if(name==='explicit')return explicit
+ throw Error('未知提示适配器')
+}
 async function local(messages,file){
  const {getLlama,LlamaChatSession}=await import('node-llama-cpp')
  const llama=await getLlama({gpu:false,build:'never'})
@@ -101,7 +112,7 @@ async function local(messages,file){
 
 async function main(){
  const [mode,out,file]=process.argv.slice(2)
- assert(['codex','gguf','replay','prompt'].includes(mode)&&out,'node pilot.js codex|gguf|replay|prompt 输出.json [模型文件或记录]')
+ assert(['codex','gguf','gguf-explicit','replay','prompt'].includes(mode)&&out,'node pilot.js codex|gguf|gguf-explicit|replay|prompt 输出.json [模型文件或记录]')
  const records=suite.map(k=>run(sample,load(path.join(__dirname,'cases',k+'.json'))))
  const rows=records.map(facts),input=prompt(rows),request=hash(input)
  if(mode==='prompt'){
@@ -113,11 +124,12 @@ async function main(){
  let result, prior
  if(mode==='codex')result=codex(input)
  if(mode==='gguf')result=await local(rows.map(describe),file)
+ if(mode==='gguf-explicit')result={adapter:'explicit',...await local(rows.map(explicit),file)}
  if(mode==='replay'){
   prior=load(file)
   if(prior.provider!=='synthetic-test')require('./manifest').validateMetadata(prior)
   else assert.equal(prior.model,'none','合成自测不得标注模型')
-  if(prior.provider==='local-gguf')assert.deepEqual(prior.messages,rows.map(describe),'本地模型指令已变化')
+  if(prior.provider==='local-gguf')assert.deepEqual(prior.messages,rows.map(adapter(prior.adapter)),'本地模型指令已变化')
   assert.equal(prior.request,request,'输入已变化')
   assert.deepEqual(prior.rows,rows,'原始测量与当前输入不一致')
   assert.deepEqual(prior.results.map(r=>r.request),records.map(r=>r.request),'样板或约束已变化')
@@ -130,5 +142,5 @@ async function main(){
  for(const r of results)console.log(r.case,r.action,r.correct?'OK':'BLOCKED',JSON.stringify(r.patch))
  if(results.some(r=>!r.correct))process.exitCode=2
 }
-module.exports={local,codex,describe,facts,prompt,validate,suite,schema}
+module.exports={adapter,explicit,local,codex,describe,facts,prompt,validate,suite,schema}
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
