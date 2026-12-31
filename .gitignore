@@ -1,0 +1,9 @@
+node_modules/
+*.gguf
+*.log
+.env*
+/input/
+/out*/
+/fit-*/
+/my-*.json
+/check-*.json

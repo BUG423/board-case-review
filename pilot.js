@@ -44,10 +44,10 @@ function validate(board,records,choices){
    correct:allowed&&action===expected[i]}
  })
 }
-function codex(input){
+function codex(input,contract=schema){
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'case-model-'))
  try{
-  fs.writeFileSync(path.join(tmp,'schema.json'),JSON.stringify(schema))
+  fs.writeFileSync(path.join(tmp,'schema.json'),JSON.stringify(contract))
   const win=process.platform==='win32'
   const cli=win?path.join(process.env.APPDATA,'npm','node_modules','@openai','codex','bin','codex.js'):null
   if(win)assert(fs.existsSync(cli),'Windows 请使用 npm 全局安装 @openai/codex')
@@ -60,22 +60,45 @@ function codex(input){
   return {model,provider,runtime,choices:load(path.join(tmp,'answer.json'))}
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }
-async function local(input,file){
+function describe(x){
+ const issues=x.codes.map(code=>({WINDOW_CLEARANCE:'窗口间隙过小',HEIGHT_UNKNOWN:'缺少实测高度',HEIGHT_HIGH:'高度过高',PAD_MISSING:'缺焊盘',POST_MISMATCH:'安装孔与支柱不对齐',HOLE_EXTRA:'多余安装孔'}[code]||code))
+ const menu = x.codes.some(c=>c.startsWith('WINDOW'))?
+ {HOLD:'完全锁定',KEEP:'无故障',WIDEN:'可扩宽',SHIFT:'可平移'}:
+ {FOOTPRINT:'缺焊盘',KEEP:'无故障',MOUNTS:'安装孔与支柱不对齐',MEASURE:'缺少实测高度',HEADROOM:'高度过高'}
+ const detail=(issues.join('，')||'无故障')+'。'+(x.codes.includes('WINDOW_CLEARANCE')?'可用权限：'+(x.shiftAllowed&&x.widenAllowed?'可平移也可扩宽':x.shiftAllowed?'可平移':x.widenAllowed?'可扩宽':'完全锁定')+'。':'')
+ return ['根据输入选择操作代号。',...Object.entries(menu).map(([key,value])=>value+'：'+key),'输入：'+detail,'输出：'].join('\n')
+}
+async function local(messages,file){
  const {getLlama,LlamaChatSession}=await import('node-llama-cpp')
  const llama=await getLlama({gpu:false,build:'never'})
+ let model,context
  try{
-  const model=await llama.loadModel({modelPath:path.resolve(file)})
-  const context=await model.createContext({contextSize:4096,threads:4})
-  const session=new LlamaChatSession({contextSequence:context.getSequence()})
-  const grammar=await llama.createGrammarForJsonSchema(schema)
-  const result=await session.prompt(input,{grammar,maxTokens:512,temperature:0,seed:777})
+  model=await llama.loadModel({modelPath:path.resolve(file)})
+  context=await model.createContext({contextSize:2048,threads:5})
+  const grammar=await llama.createGrammarForJsonSchema({type:'object',properties:{action:entry},additionalProperties:false,required:['action']})
+  const choices={}
+  for(const [i,message] of messages.entries()){
+   const sequence=context.getSequence()
+   const session=new LlamaChatSession({contextSequence:sequence})
+   try{
+    const reply=await session.prompt(message,{temperature:0,grammar,maxTokens:80})
+    const data=require('./strict')(reply)
+    assert.deepEqual(Object.keys(data),['action'])
+    choices['T'+i]=data.action
+   }finally{session.dispose();sequence.dispose()}
+  }
   const modelName=model.fileInfo.metadata.general?.name
-  assert(typeof modelName==='string','模型文件缺少名称')
+  assert(typeof modelName==='string'&&modelName,'模型文件缺少名称')
   const h=require('node:crypto').createHash('sha256')
   for await(const chunk of fs.createReadStream(file))h.update(chunk)
-  return {model:modelName,provider:'local-gguf',runtime:'node-llama-cpp CPU',weights:h.digest('hex'),choices:require('./strict')(result)}
- }finally{await llama.dispose()}
+  return {model:modelName,provider:'local-gguf',runtime:'node-llama-cpp CPU',weights:h.digest('hex'),messages,choices}
+ }finally{
+  if(context)await context.dispose()
+  if(model)await model.dispose()
+  await llama.dispose()
+ }
 }
+
 async function main(){
  const [mode,out,file]=process.argv.slice(2)
  assert(['codex','gguf','replay','prompt'].includes(mode)&&out,'node pilot.js codex|gguf|replay|prompt 输出.json [模型文件或记录]')
@@ -85,12 +108,14 @@ async function main(){
   fs.writeFileSync(out,JSON.stringify({input,schema},null,2),{flag:'wx'})
   return
  }
+ if(fs.existsSync(out))throw Error('请指定尚不存在的输出文件')
  const start=Date.now()
  let result, prior
  if(mode==='codex')result=codex(input)
- if(mode==='gguf')result=await local(input,file)
+ if(mode==='gguf')result=await local(rows.map(describe),file)
  if(mode==='replay'){
   prior=load(file)
+  if(prior.provider==='local-gguf')assert.deepEqual(prior.messages,rows.map(describe),'本地模型指令已变化')
   assert.equal(prior.request,request,'输入已变化')
   assert.deepEqual(prior.rows,rows,'原始测量与当前输入不一致')
   assert.deepEqual(prior.results.map(r=>r.request),records.map(r=>r.request),'样板或约束已变化')
@@ -103,5 +128,5 @@ async function main(){
  for(const r of results)console.log(r.case,r.action,r.correct?'OK':'BLOCKED',JSON.stringify(r.patch))
  if(results.some(r=>!r.correct))process.exitCode=2
 }
-module.exports={facts,prompt,validate,suite,schema}
+module.exports={local,codex,describe,facts,prompt,validate,suite,schema}
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
