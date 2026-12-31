@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-VTefCn4xWzVOTAS2LMdL1TB3n0faxV2lV/nkm0tLNXM='; base-uri 'none'; form-action 'none'">
+<title>J1 开窗实验 · 板壳协同检查</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f3;color:#162d48;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1140px;margin:auto;padding:24px}header{background:#112f49;color:white;padding:24px 28px;border-radius:19px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px);line-height:1.3;margin:7px 0}h2{font-size:18px}
+.top,.row,.gaps,.lead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top{color:#94ebd4;font-size:13px;letter-spacing:.1em}header p{color:#d4e5ee}
+.choice{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+select,button{font:inherit;color:inherit;border:1px solid #c7d4de;background:white;padding:9px 14px;border-radius:9px;cursor:pointer;min-height:44px}
+button:hover,select:hover{border-color:#007160}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #167672;outline-offset:3px}
+button.primary{background:#006e5e;color:white;border:0;font-weight:650;flex-grow:1}button.primary:hover{background:#005344}
+.columns{display:grid;gap:16px;grid-template-columns:minmax(0,0.88fr) minmax(0,1.45fr);align-items:start}
+section,details{padding:21px;border:1px solid #d5e0e6;border-radius:14px;background:white}
+input{accent-color:#007260;cursor:pointer}input[type=range]{width:100%;margin:0;height:34px}input:disabled{cursor:not-allowed}
+input[type=checkbox]{height:19px;width:19px;margin:0}.toggle{display:flex;align-items:center;gap:9px;padding:7px 0;cursor:pointer}
+output{font-size:18px;font-weight:650}.param{margin-top:12px}.mild,footer,small{font-size:13px;color:#485f78}
+.limit{border-top:1px solid #e1e8eb;padding-top:14px;margin:11px 0 3px;font-weight:bold}
+.pass{color:#006657}.fail,.issue{color:#aa321b}.state{font-size:14px}
+#verdict{font-size:16px;font-weight:700}#bodyInfo,#limit{font-size:13px;color:#485f78;margin-top:4px}
+.plot{margin:12px 0 7px;background:#f3f7fa;padding:13px;border:1px solid #dce6ed;border-radius:9px}
+svg{display:block;width:100%;height:auto;max-height:150px}.gaps{font-weight:650;font-size:14px}
+#problems,#delta{margin-top:9px}#delta{color:#006657;font-weight:600}
+#changes{display:flex;gap:8px;flex-wrap:wrap}#changes:not(:empty),#undo:not([hidden]){margin-top:12px}.next{font-weight:650}
+.exports{margin:16px 0 6px;display:flex;gap:9px;flex-wrap:wrap}.exports button{flex-grow:1}
+details{margin-top:14px}summary{cursor:pointer;font-weight:bold}details p{margin:10px 0}
+code{font-family:Consolas,monospace;font-size:13px;background:#edf4f6;border-radius:5px;padding:5px;display:block}
+footer{margin-top:18px}noscript{display:block;padding:14px;color:#902e20;font-weight:700}
+@media(max-width:770px){
+main{padding:12px}header,section,details{padding:14px}.columns{grid-template-columns:1fr;gap:10px}
+.choice{gap:7px;margin:10px 0}.choice select{flex-grow:1}.choice span{display:none}
+.param{margin-top:5px}input[type=range]{height:26px}.toggle{padding:5px 0}.limit{margin-top:5px;padding-top:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:12px}.gaps{font-size:13px;gap:6px}.plot{padding:9px}
+}
+@media print{body{background:white}button,.exports,.choice{display:none}section,.plot{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><div class="top"><strong>BOARD / CASE　·　板壳实验</strong><span>COUPON　/　J1</span></div>
+<h1>窗口比器件宽，为什么还会装不下？</h1>
+<p>拖动中心或宽度，观察两侧的余量。再锁定某个参数，看看还有哪些调整可行。</p></header>
+<noscript>需启用 JavaScript 才能在本地复算。也可在源码目录运行 node bench.js cases/move.json SHIFT。</noscript>
+<div class="choice"><label for="scenario">选择样例</label><select id="scenario"><option value="move">移动窗口 · move</option><option value="widen">仅可扩宽 · widen</option><option value="blocked">双重锁定 · blocked</option><option value="unknown">高度待测 · unknown</option><option value="pad">缺少焊盘 · pad</option><option value="mount">支柱偏移 · mount</option><option value="tall">器件过高 · tall</option><option value="control">合格对照 · control</option></select>
+<button id="reset">重置</button><span class="mild">本地计算 · 不调用云端模型 · 全部尺寸单位 mm</span></div>
+<div class="columns">
+<section><h2>01　调整输入 <small>mm</small></h2>
+<div class="param"><div class="row"><label for="center">窗口中心 X</label><output for="center" id="centerValue"></output></div>
+    <input type="range" id="center" min="14.04" max="16.44" step="0.01"></div>
+<div class="param"><div class="row"><label for="width">窗口宽度</label><output for="width" id="widthValue"></output></div>
+    <input type="range" id="width" min="5.4" max="8.4" step="0.01"></div>
+<div class="param"><div class="row"><label for="height">器件高度</label><output for="height" id="heightValue"></output></div>
+    <input type="range" id="height" min="4" max="10" step="0.1"></div>
+<label class="toggle"><input id="unknown" type="checkbox">高度尚未测量</label>
+<p class="limit">允许怎样修订？</p>
+<div class="toggles">
+<label class="toggle"><input id="allowShift" type="checkbox">允许平移中心</label>
+<label class="toggle"><input id="allowWiden" type="checkbox">允许扩宽</label></div>
+<p class="mild">勾选项只约束修订动作。移动滑块会开始一次新检查，原 PCB 始终保持不变。</p></section>
+<section><div class="lead"><h2>02　检查投影</h2><span id="verdict" role="status"></span></div>
+<p id="limit"></p><p id="bodyInfo"></p>
+<div class="plot" id="original"></div><div class="plot" id="revised" hidden></div>
+<p class="mild">深蓝是器件，浅绿是开窗。虚线标记最小余量，红色标记不足。仅 X 轴按比例绘制，每格 1 mm。</p>
+<p id="delta"></p><div id="problems"></div>
+<div id="changes"></div><button id="undo" hidden>返回输入，重新选择</button></section></div>
+<div class="exports"><button id="report">下载完整报告</button><button id="evidence">下载计算证据</button><button id="config">下载当前约束</button></div>
+<p id="notice" role="status" class="mild"></p>
+<details><summary>独立复核与证据来源</summary>
+<p>复算使用生成页面时从 Coupon.epcb2 读取的板框、位号、实体焊盘和板级圆孔。器件外形与高度来自合成约束。已修订时下载复算后的约束，未修订时下载当前输入。</p>
+<p>将 coupon.json 放在仓库根目录，使用同一版样板重新执行。若 ref、余量、状态或 PCB 摘要不同，请比对 evidence.json 和代码版本。</p>
+<code>node bench.js coupon.json SCAN</code>
+<p>从初始样例重现中心平移，并在新目录中留存副本。</p>
+<code>node bench.js cases/move.json SHIFT coupon-review</code>
+<p>PCB SHA-256</p><code>b5cddf022418b4ea81bdf9e0b3e17debbcf1e72145df502c4c1b7d40a1d64011</code>
+<p>页面不调用模型。独立的模型测试及其命令见仓库 README。此处未核对电气语义、三维干涉、印刷偏差或真实试装。</p></details>
+<footer>嘉立创EDA 自绘封装与板壳协同检查 Agent　·　合成样板　·　离线复算</footer></main>
+<script>'use strict';
+(()=>{
+ const lib=Object.create(null),require=name=>lib[name];
+ lib['./bench']={actions:{"SHIFT":"保持宽度，移动开窗中心","WIDEN":"保持中心，扩大开窗","MEASURE":"待测数据补齐后再验","FOOTPRINT":"回查器件引脚与封装定义","MOUNTS":"复核安装基准与孔位","HEADROOM":"核对器件高度与壳内净空","HOLD":"约束冲突，暂停并复核","KEEP":"本次范围内保持不变"}};
+ lib["./window"]=(()=>{const module={exports:{}};
+'use strict'
+// Guard exact decimal boundaries against a few floating-point rounding units.
+// Zero tolerance is deliberately not relaxed for dimensional comparisons.
+function leq(a,b,...scale) {
+  if (![a,b,...scale].every(Number.isFinite)) throw RangeError('不可表示的尺寸')
+  return a <= b || (b !== 0 && a-b <= 4 * Number.EPSILON * Math.max(Math.abs(a),Math.abs(b),...scale.map(Math.abs)))
+}
+
+// EDA top view: footprint and component in mil, output mm with Y down.
+function project(point,origin,placement,deg) {
+  if (![point,origin,placement].every(p => Array.isArray(p) && p.length === 2 && [...p].every(Number.isFinite)) ||
+      !Number.isFinite(deg)) throw TypeError('invalid coordinate')
+  const [px,py] = point, [ox,oy] = origin, [cx,cy] = placement
+  const t=deg%360*Math.PI/180, x=px-ox,y=py-oy
+  const out = [(cx+x*Math.cos(t)-y*Math.sin(t))*.0254, -(cy+x*Math.sin(t)+y*Math.cos(t))*.0254]
+  if (!out.every(Number.isFinite)) throw RangeError('invalid projection')
+  return out
+}
+
+function clearance(edges,center,width,margin) {
+  if (!Array.isArray(edges) || edges.length < 2 || ![...edges,center,width,margin].every(Number.isFinite) ||
+      width <= 0 || margin < 0) throw RangeError('invalid span')
+  const low=edges.reduce((a,b)=>Math.min(a,b)), high=edges.reduce((a,b)=>Math.max(a,b))
+  if (low === high) throw RangeError('invalid span')
+  const left=low-(center-width/2), right=center+width/2-high
+  if (![left,right].every(Number.isFinite)) throw RangeError('invalid gap')
+  return {left,right,pass:leq(margin,Math.min(left,right),low,high,center,width)}
+}
+module.exports={project,clearance,leq}
+
+return module.exports})();
+ lib["./geometry"]=(()=>{const module={exports:{}};
+'use strict'
+
+// Geometry is measured in mm. Never infer a dimension from missing data.
+const {clearance, leq} = require('./window')
+const finite = Number.isFinite
+const validSize = x => finite(x) && x >= 0
+const label = x => typeof x === 'string' && x.length > 0 && x.trim() === x
+const numbers = a => Array.isArray(a) && a.length > 0 && [...a].every(label)
+const dim = x => Number(x.toPrecision(12))
+const dist = (a,b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+// Each hole has unit capacity. Reassign an earlier candidate if a later
+// post can only fit there. An input-order greedy assignment is insufficient.
+function matchAxes(posts, holes, tol = 0.2, radiusTol = 0.05, requireRadius = false) {
+  if (!Array.isArray(posts) || !Array.isArray(holes) || !(posts.length || holes.length) ||
+      !validSize(tol) || !validSize(radiusTol)) throw RangeError('孔轴或公差无效')
+  const n = requireRadius ? 3 : (posts[0] ?? holes[0])?.length
+  for (const set of [posts, holes]) {
+    const seen = new Set()
+    for (const p of set) {
+      if (!Array.isArray(p) || p.length !== n || ![2,3].includes(n) ||
+          ![...p].every(finite) || (n === 3 && p[2] <= 0)) throw RangeError('孔位或半径无效')
+      const key = p[0] + ',' + p[1]
+      if (seen.has(key)) throw RangeError('孔位重复，需核对机械轴')
+      seen.add(key)
+    }
+  }
+  const candidates = posts.map(p => {
+    const indices = []
+    holes.forEach((h,j) => {
+      if (leq(dist(p,h), tol, ...p.slice(0,2), ...h.slice(0,2)) &&
+          (n === 2 || leq(Math.abs(p[2]-h[2]), radiusTol, p[2], h[2]))) indices.push(j)
+    })
+    return indices.sort((a,b) => dist(p,holes[a])-dist(p,holes[b]))
+  })
+  const owner = holes.map(() => -1)
+  const unpaired = []
+  function augment(i, visited) {
+    for (const j of candidates[i]) {
+      if (visited.has(j)) continue
+      visited.add(j)
+      if (owner[j] < 0 || augment(owner[j], visited)) {
+        owner[j] = i
+        return true
+      }
+    }
+    return false
+  }
+  for (let i=0; i<posts.length; i++) if (!augment(i,new Set())) unpaired.push(posts[i])
+  return {unpaired, extra:holes.filter((_,j) => owner[j] < 0)}
+}
+
+function findings(input, sections) {
+  const {ref,pins,pads,posts,holes,tol=0.2,radiusTol=0.05,height,limit,edges,center,width,margin} = input ?? {}
+  const result = []
+  const add = (code,actual,expected,message) => result.push({
+    code, ref:label(ref) ? ref : null,
+    level:code.endsWith('_UNKNOWN') ? 'unknown' : 'fail',
+    actual:actual ?? null, expected:expected ?? null, message
+  })
+  if (sections.includes('ref') && !label(ref)) add('REF_UNKNOWN',null,'非空位号','位号待核对')
+  if (sections.includes('pins')) {
+    if (!numbers(pins)) add('PINS_UNKNOWN',null,'符号引脚编号','引脚编号待核对')
+    if (!numbers(pads)) add('PADS_UNKNOWN',null,'封装焊盘编号','焊盘编号待核对')
+    if (numbers(pins) && numbers(pads)) {
+      const present = new Set(pads)
+      for (const pin of new Set(pins)) if (!present.has(pin)) add('PAD_MISSING',pads,pin,'无焊盘 '+pin)
+      const extra = [...present].filter(n => !pins.includes(n))
+      if (extra.length) add('PAD_ROLE_UNKNOWN',extra,pins,'核对无符号引脚的焊盘 '+extra.join(',')+' 是否为机械焊盘')
+    }
+  }
+  if (sections.includes('mounts')) {
+    try {
+      const {unpaired,extra} = matchAxes(posts,holes,tol,radiusTol)
+      for (const p of unpaired) {
+        // The nearest candidate is a diagnostic, never a suggested automatic edit.
+        const h = holes.reduce((q,h) => !q || dist(p,h) < dist(p,q) ? h : q, null)
+        const actual = h && {nearest:h, distance:dim(dist(p,h)), ...(p.length===3 ? {radiusDelta:dim(h[2]-p[2])} : {})}
+        add('POST_MISMATCH',actual,{post:p,tol,...(p.length===3 ? {radiusTol} : {})},'支柱错位 '+p)
+      }
+      if (extra.length) add('HOLE_EXTRA',extra,[],'多余孔 '+extra.length)
+    } catch (e) {
+      if (!(e instanceof RangeError)) throw e
+      add('MOUNT_UNKNOWN',null,'有效孔轴坐标与非负公差',e.message)
+    }
+  }
+  if (sections.includes('height')) {
+    if (!validSize(height) || height===0 || !validSize(limit)) add('HEIGHT_UNKNOWN',validSize(height) ? height : null,validSize(limit) ? limit : null,'净高待测')
+    else if (!leq(height,limit)) add('HEIGHT_HIGH',height,limit,'超高 '+dim(height-limit)+' mm')
+  }
+  if (sections.includes('window')) {
+    try {
+      const {left,right,pass} = clearance(edges,center,width,margin)
+      if (!pass) add('WINDOW_CLEARANCE',{left:dim(left),right:dim(right)},margin,'窗口余量不足 '+dim(Math.min(left,right)).toFixed(2)+' mm')
+    } catch (e) {
+      if (!(e instanceof RangeError)) throw e
+      add('WINDOW_UNKNOWN',null,'两侧边缘、中心、宽度和单侧余量','窗口尺寸待核对')
+    }
+  }
+  return result
+}
+
+const evaluate = input => findings(input, ['ref','pins','mounts','height','window'])
+module.exports = {evaluate, matchAxes, findings}
+
+return module.exports})();
+ lib["./render"]=(()=>{const module={exports:{}};
+'use strict'
+
+// All dimensions come from bench.js. No external assets, scripts or project text
+// interpreted as markup. In SVG only finite numbers and fixed labels are used.
+const {leq} = require('./window')
+const {actions} = require('./bench')
+const ok = Number.isFinite
+const esc = v => String(v && typeof v==='object' ? JSON.stringify(v) : v ?? '待核对')
+  .replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,' ')
+  .replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const fmt = x => !ok(x) ? '待测' : x===0 ? '0.000' :
+  Math.abs(x)<0.0005 || Math.abs(x)>=1e5 ? x.toExponential(3) : x.toFixed(3)
+const signed = n => (n>0?'+':'') + fmt(n)
+const ids = xs => Array.isArray(xs) && xs.length ? xs.map(esc).join(' · ') : '待核对'
+const dimension = a => Array.isArray(a) && a.length===2 && a.every(x=>ok(x)&&x>0)
+const point = p => Array.isArray(p) && (p.length===2 || p.length===3 && p[2]>0) && p.every(ok)
+const points = a => Array.isArray(a) && a.every(point)
+const validGap = r => [r.gap?.left,r.gap?.right,r.cfg.margin].every(ok) && r.cfg.margin>=0
+const axis = r => r.cfg.axis==='x' ? ['左','右','X'] : ['上','下','Y']
+const actionName = key => Object.hasOwn(actions,key) ? actions[key] : '核对约束'
+const issueTitle = i => i.level==='unknown' ? '待核对' : '未通过'
+const value = x => esc(x==null?'待核对':typeof x==='string'?x:JSON.stringify(x))
+
+function drawing(r) {
+  const {rect:b,p,cfg:c,input:i} = r
+  if(!Array.isArray(b)||b.length!==4||!b.every(ok)||b[2]<=0||b[3]<=0||
+     !dimension(c.body)||![p.x,p.y,p.angle].every(ok)||!points(i.holes)||!points(i.posts))
+    return '<p class="warning">板框、外形或孔轴数据不全，暂不绘图。</p>'
+  const [bx,by,w,h] = b
+  const [bw,bh] = c.body
+  // Include off-board axes, so even misplaced posts stay visible.
+  const radius=Math.hypot(bw,bh)/2
+  let l=Math.min(bx,p.x-radius), t=Math.min(by,p.y-radius)
+  let a=Math.max(bx+w,p.x+radius), d=Math.max(by+h,p.y+radius)
+  for(const [x,y,rad=0] of [...i.holes,...i.posts]){
+    l=Math.min(l,x-rad); t=Math.min(t,y-rad)
+    a=Math.max(a,x+rad); d=Math.max(d,y+rad)
+  }
+  const zoom=Math.min(368/(a-l),224/(d-t))
+  if(!ok(zoom)||zoom<=0||!ok(a-l)||!ok(d-t))
+    return '<p>尺寸超出图示范围，需查阅原始记录。</p>'
+  const X=x=>200+((x-l)-(a-l)/2)*zoom
+  const Y=y=>128+((y-t)-(d-t)/2)*zoom
+  const holes=i.holes.map(([x,y,rad]) =>
+    `<circle cx="${X(x)}" cy="${Y(y)}" r="${rad?zoom*rad:3}" fill="#fff" stroke="#167663" stroke-width="2"/>`).join('')
+  const posts=i.posts.map(([x,y]) =>
+    `<path d="M-8 0H8 M0 -8V8" transform="translate(${X(x)} ${Y(y)})" stroke="#b04c08" stroke-width="2.4"/>`).join('')
+  return `<div class="drawing">
+    <svg role="img" aria-label="顶视等比例定位图，圆环为板孔，十字为支柱轴线" viewBox="0 0 400 256">
+      <rect x="${X(bx)}" y="${Y(by)}" width="${w*zoom}" height="${h*zoom}" fill="#e0f4eb" stroke="#167663" stroke-width="1.7"/>
+      ${holes}
+      <g transform="translate(${X(p.x)} ${Y(p.y)}) rotate(${-(p.angle%360)})">
+        <rect x="${-bw*zoom/2}" y="${-bh*zoom/2}" width="${bw*zoom}" height="${bh*zoom}" fill="#274780" stroke="#132e58"/>
+        <circle r="2.4" fill="#fff"/>
+      </g>${posts}
+    </svg></div>
+    <div class="legend"><span>○ 板孔</span><span>＋ 支柱轴线</span><span>■ 器件外形</span></div>
+    <p>板框包络 ${fmt(w)} × ${fmt(h)} mm · 顶视</p>
+    <p>器件中心 (${fmt(p.x)}, ${fmt(p.y)}) · ${fmt(p.angle)}°</p>
+    <p class="muted">X 向右，Y 向下。按 PCB 绝对坐标等比例绘制，不含圆角。十字仅标中心，无半径的孔以定尺寸圆标记。</p>`
+}
+
+// Identical scale for both sides and both states. A negative gap extends left
+// of the zero tick to distinguish physical overlap from insufficient clearance.
+function gauges(r,title,min,max) {
+  if(!validGap(r)||!ok(max-min)||max<=min)
+    return `<h3>${title}</h3><p class="warning">缺少有效尺寸，无法计算余量。</p>`
+  const [left,right] = axis(r)
+  const x=n=>14+292*((n-min)/(max-min))
+  const tick=x(r.cfg.margin),zero=x(0)
+  function side(name,n) {
+    const pass=leq(r.cfg.margin,n,r.cfg.center,r.cfg.width,...r.input.edges)
+    const end=x(n), tone=pass?'good':'bad'
+    return `<div class="gauge ${tone}">
+      <div>${name}侧 <strong>${fmt(n)}</strong></div>
+      <svg viewBox="0 0 320 48" role="img" aria-label="${name}侧余量 ${fmt(n)} 毫米">
+        <rect x="14" y="14" width="292" height="20" rx="2" fill="#e7ebf0"/>
+        <rect x="${Math.min(zero,end)}" y="14" width="${Math.abs(zero-end)}" height="20" fill="currentColor"/>
+        <path d="M${zero} 8v32" stroke="#344258" stroke-width="2"/>
+        <path d="M${tick} 2v44" stroke="white" stroke-width="5"/>
+        <path d="M${tick} 2v44" stroke="#0e2342" stroke-width="3" stroke-dasharray="5 3"/>
+      </svg><div class="sub">${pass?'满足要求':n<0?'与窗口边缘重叠':'余量不足'}</div>
+    </div>`
+  }
+  return `<h3>${title}</h3><div class="pair">${side(left,r.gap.left)}${side(right,r.gap.right)}</div>`
+}
+
+function comparison(b,a) {
+  const rows = [['中心',r=>r.cfg.center],['窗口宽度',r=>r.cfg.width],['最小单侧余量',r=>validGap(r)?Math.min(r.gap.left,r.gap.right):null]]
+  return `<table><thead><tr><th>单位 mm</th><th>原始</th>${a?'<th>复算</th><th>变化</th>':''}</tr></thead>
+  <tbody>${rows.map(([label,get])=>{
+    const x=get(b),y=a&&get(a)
+    return `<tr><th>${label}</th><td>${fmt(x)}</td>${a?`<td>${fmt(y)}</td><td>${ok(x)&&ok(y)?signed(y-x):'—'}</td>`:''}</tr>`
+  }).join('')}</tbody></table>`
+}
+
+function explain(i) {
+  const a=i.actual,b=i.expected
+  if(i.code==='WINDOW_CLEARANCE'&&a) return `最小余量 ${fmt(Math.min(a.left,a.right))} mm，要求至少 ${fmt(b)} mm。`
+  if(i.code==='POST_MISMATCH'&&a&&b) return `最近孔轴距离 ${fmt(a.distance)} mm，允许 ${fmt(b.tol)} mm。${ok(a.radiusDelta)?'孔减支柱的半径差 '+signed(a.radiusDelta)+' mm，允许 ±'+fmt(b.radiusTol)+' mm。':''}最近孔仅供定位。`
+  if(i.code==='HEIGHT_HIGH')return `器件高 ${fmt(a)} mm，壳内限高 ${fmt(b)} mm。`
+  if(i.code==='PAD_MISSING')return `要求引脚 ${esc(b)}，已有焊盘 ${ids(a)}。需核对器件资料。`
+  return `当前 ${value(a)}　要求 ${value(b)}`
+}
+function findings(r,label) {
+  if(!r.issues.length) return ''
+  return `<section><h2>${label} · ${r.issues.length} 项</h2>${r.issues.map(i=>
+    `<article><strong class="${i.level==='unknown'?'warning':'bad'}">${issueTitle(i)}</strong>
+     ${esc(i.message)} <code>${esc(i.code)}</code>
+     <p>${explain(i)}</p></article>`).join('')}</section>`
+}
+
+function axes(label,rows) {
+  if(!points(rows)) return `<p>${label}数据待核对</p>`
+  return `<table><thead><tr><th>${label}</th><th>X</th><th>Y</th><th>半径</th></tr></thead>
+    <tbody>${rows.map(([x,y,rad],j)=>`<tr><th>${j+1}</th><td>${fmt(x)}</td><td>${fmt(y)}</td><td>${fmt(rad)}</td></tr>`).join('')}</tbody></table>`
+}
+
+const styles=`
+*{box-sizing:border-box}
+body{margin:0;color:#142844;background:#edf1f4;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1100px;margin:auto;padding:24px}
+header,section,details{border:1px solid #d5dfe6;border-radius:14px;background:#fff;padding:22px;margin:0 0 14px}
+header{background:#122947;color:#fff;border:0;border-top:5px solid #61e6c2}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,35px);letter-spacing:.02em;line-height:1.35;margin:8px 0}
+h2{font-size:19px;margin-bottom:10px}h3{font-size:15px;margin-top:14px}
+.eyebrow{color:#7be3ca;font-weight:700;letter-spacing:.13em;font-size:13px}
+header .muted{color:#d2deeb}.muted,.sub,code{color:#50647b;font-size:13px}
+.layout,.pair{display:grid;gap:14px;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+svg{display:block;width:100%;height:auto}
+.drawing{background:radial-gradient(#d3dee7 1px,transparent 1px) 0 0/15px 15px;border:1px solid #e2e9f0;border-radius:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:bold;margin:9px 0}
+.good,.legend span:first-child{color:#006e59}.legend span:nth-child(2),.warning{color:#964709}.legend span:last-child{color:#274780}.bad{color:#b3351e}
+.gauge{padding:10px;background:#f6f8fb;border-radius:8px;margin-top:6px}.gauge strong{font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;table-layout:fixed}
+th,td{text-align:right;padding:7px 2px;border-bottom:1px solid #e1e6eb}th:first-child{text-align:left;width:30%}
+thead{color:#53667d}tbody th{font-weight:500}
+article{padding:10px 0;border-top:1px solid #e1e6eb}article p{font-size:14px;color:#4e6279;margin-top:3px}
+article code{display:inline-block;padding:0 4px;background:#f1f5fa}
+summary{cursor:pointer;font-weight:bold}details p{margin-top:7px}code{font-family:ui-monospace,Consolas,monospace}
+.stack{display:grid;gap:5px}
+@media(max-width:760px){main{padding:10px}header,section,details{padding:15px}.layout{display:block}table{font-size:13px}}
+@media(max-width:360px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  @page{margin:12mm}body{background:white;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main{padding:0}header,section,details{padding:12px;margin-bottom:10px}header{background:white;color:#142844;border:1px solid #9eafc2}
+  header .muted,.eyebrow{color:#355071}.layout{display:grid;gap:9px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+  h1{font-size:21px}h2{font-size:16px}h3{margin-top:7px}.gauge{padding:5px}.gauge strong{font-size:16px}table{font-size:10pt}
+  th,td{padding:3px}.legend{gap:7px}.muted,.sub,code{font-size:9pt}
+  .layout,header,article,tr,.pair,svg{break-inside:avoid}h2,h3,summary{break-after:avoid}
+}`
+
+module.exports=function render(before,after,action) {
+  if(after && (after.pcb!==before.pcb||after.p.ref!==before.p.ref||after.cfg.axis!==before.cfg.axis))
+    throw Error('板、位号或投影轴不一致，不能对比')
+  const r=after||before,c=r.cfg
+  const changed=after&&after.request!==before.request
+  const stages=changed?[before,after]:[r]
+  const scale=stages.filter(validGap).flatMap(v=>[v.cfg.margin,v.gap.left,v.gap.right])
+  const min=Math.min(0,...scale),max=Math.max(0,...scale)
+  const current=r.issues.length ? '待复核 '+r.issues.length+' 项' : '本次检查范围内通过'
+  const change=after?actionName(action)+(changed?'，已复算约束副本。':'，约束未变化。'):'扫描模式，未修改约束。'
+  const todo=Object.keys(r.candidates).map(k=>esc(k)+' · '+esc(actionName(k))).join(' / ')
+  const [sideA,sideB,direction]=axis(r)
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>${esc(r.p.ref)} 板壳复核 · ${current}</title><style>${styles}</style></head>
+<body><main>
+<header><div class="eyebrow">BOARD / CASE　·　板壳复核</div>
+<h1>${esc(r.p.ref)}　${current}</h1>
+<p>${esc(change)} PCB 文件未改写。</p>
+<p class="muted">下一步　${todo}</p></header>
+${findings(r,'仍需处理')}
+<div class="layout">
+<section><h2>01　板上定位</h2>${drawing(r)}</section>
+<section><h2>02　${direction} 轴开窗</h2>
+<p>单侧余量要求 ≥ ${fmt(c.margin)} mm　最大窗宽 ${fmt(c.maxWidth)} mm</p>
+<p class="muted">实线为零点，虚线为要求。两侧使用同一刻度，负值代表重叠。</p>
+${stages.map((v,j)=>gauges(v,j?'复算余量 · mm':'原始余量 · mm',min,max||1)).join('')}
+${comparison(before,after)}</section></div>
+${changed?findings(before,'调整前记录'):''}
+<section class="stack"><h2>03　核对依据</h2>
+<p>约束引脚　${ids(c.pins)}　　 PCB 焊盘　${ids(r.p.pads)}</p>
+<p>器件高度　${fmt(c.height)} mm　　 净高上限　${fmt(c.limit)} mm</p>
+<p>外形输入　${fmt(c.body?.[0])} × ${fmt(c.body?.[1])} mm　　 ${sideA} / ${sideB}边缘　${fmt(Math.min(...r.input.edges))} / ${fmt(Math.max(...r.input.edges))} mm</p>
+<p>轴距容差　${fmt(c.tol===undefined?0.2:c.tol)} mm　　 半径容差　${fmt(c.radiusTol===undefined?0.05:c.radiusTol)} mm</p>
+<p class="muted">按各自输入顺序列出，不按行配对。坐标和半径单位为 mm。</p>
+<div class="layout">${axes('板孔',r.input.holes)}${axes('支柱',r.input.posts)}</div></section>
+<section class="stack"><h2>04　证据与边界</h2>
+<p>板框、板级圆孔与位号位置来自 PCB。引脚、器件包络、净高和壳体约束来自输入文件。外形以器件原点为中心，仅检验指定轴的开窗投影。支柱匹配不使用封装自带的孔。</p>
+<p>未验证引脚电气语义、线束、完整三维干涉或实际装配。结论仅适用于以上输入，投产前需复核图纸、原生 DRC 并试装。</p>
+<p class="muted">尺寸默认显示三位小数，比对使用计算值。原始数值和问题明细见同目录 evidence.json。</p>
+<p>PCB SHA-256　<code>${esc(r.pcb)}</code></p>
+<p>原始请求　<code>${esc(before.request)}</code></p>
+${after?`<p>复算请求　<code>${esc(after.request)}</code></p>`:''}
+</section></main></body></html>`
+}
+
+return module.exports})();
+ const {project,clearance,leq}=require('./window'),{evaluate}=require('./geometry');
+ const assert=(condition,message)=>{if(!condition)throw Error(message)};
+ const round=n=>Number(n.toFixed(8));
+ function analyze(board,cfg){
+ assert(cfg&&typeof cfg==='object'&&!Array.isArray(cfg),'约束必须是对象')
+ const allowed=['ref','pins','posts','height','limit','tol','radiusTol','axis','body','center','width','margin','maxWidth','allowShift','allowWiden']
+ for(const k of Object.keys(cfg))assert(allowed.includes(k),'不接受未声明的约束字段 '+k)
+ for(const k of ['allowShift','allowWiden'])assert(typeof cfg[k]==='boolean','必须明确布尔锁定条件 '+k)
+ const parts=board.parts.filter(p=>p.ref===cfg.ref)
+ assert(parts.length===1,'需要唯一且存在的位号')
+ const p=parts[0]
+ assert(p.layer===1,'仅支持顶层器件')
+ assert(['x','y'].includes(cfg.axis),'开窗必须选择 x 或 y 轴')
+ assert(Array.isArray(cfg.body)&&cfg.body.length===2&&cfg.body.every(n=>Number.isFinite(n)&&n>0),'器件外形须提供正的长宽')
+ const [w,h]=cfg.body
+ // Local package centre is the placement origin. Project four corners, not the silkscreen.
+ const edges=[-w/2,w/2].flatMap(x=>[-h/2,h/2].map(y=>round(project([x/.0254,y/.0254],[0,0],[p.x/.0254,-p.y/.0254],p.angle)[cfg.axis==='x'?0:1])))
+ const holes=board.holes
+ const input={...cfg,pads:p.pads,holes,edges}
+ const issues=evaluate(input)
+ const extra=(code,message,actual,expected)=>issues.push({code,message,actual,expected,level:code.endsWith('_UNKNOWN')?'unknown':'fail',ref:p.ref})
+ if(board.warnings?.length)extra('SCOPE_UNKNOWN','原生读取有未覆盖项',board.warnings,'核对来源')
+ if(!Number.isFinite(cfg.maxWidth)||cfg.maxWidth<=0)extra('WIDTH_LIMIT_UNKNOWN','最大开窗宽度待确认',null,'正数 mm')
+ else if(cfg.width>cfg.maxWidth)extra('WIDTH_LIMIT','开窗超过允许宽度',cfg.width,cfg.maxWidth)
+ const bounds=board.rect
+ if(!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite))extra('OUTLINE_UNKNOWN','无法定位矩形边界',bounds??null,'单个矩形')
+ else {
+  if(p.x<bounds[0]||p.x>bounds[0]+bounds[2]||p.y<bounds[1]||p.y>bounds[1]+bounds[3])extra('ORIGIN_OUTSIDE','器件原点在板框投影外，需核对悬伸与坐标系',[p.x,p.y],bounds)
+  if(holes.some(([x,y,r])=>x-r<bounds[0]||x+r>bounds[0]+bounds[2]||y-r<bounds[1]||y+r>bounds[1]+bounds[3]))extra('HOLE_OUTSIDE','圆孔越出矩形边界',holes,bounds)
+ }
+ if(Array.isArray(bounds)&&bounds.length===4&&bounds.every(Number.isFinite)&&[cfg.width,cfg.center].every(Number.isFinite)){
+  const idx=cfg.axis==='x'?0:1,lo=bounds[idx],hi=lo+bounds[idx+2]
+  if(cfg.center-cfg.width/2<lo||cfg.center+cfg.width/2>hi)extra('OUTSIDE','开窗超出板框投影范围',[cfg.center,cfg.width],[lo,hi])
+ }
+ let gap=null
+ try{gap=clearance(edges,cfg.center,cfg.width,cfg.margin)}catch(e){if(!(e instanceof RangeError))throw e}
+ const unique=new Set(issues.map(i=>i.code))
+ const candidates={}
+ if(!issues.length)candidates.KEEP={}
+ else if(unique.size===1&&unique.has('WINDOW_CLEARANCE')){
+  const lo=Math.min(...edges),hi=Math.max(...edges)
+  const idx=cfg.axis==='x'?0:1,start=bounds[idx],end=start+bounds[idx+2]
+  const fits=(c,w)=>c-w/2>=start&&c+w/2<=end&&clearance(edges,c,w,cfg.margin).pass
+  const center=round(Math.max(start+cfg.width/2,Math.min(end-cfg.width/2,(lo+hi)/2)))
+  if(cfg.allowShift===true&&fits(center,cfg.width))candidates.SHIFT={center}
+  const width=Math.ceil(2*(Math.max(cfg.center-lo,hi-cfg.center)+cfg.margin)*1000-1e-8)/1000
+  if(cfg.allowWiden===true&&width<=cfg.maxWidth&&fits(cfg.center,width))candidates.WIDEN={width}
+ }else{
+  if(unique.has('PAD_MISSING'))candidates.FOOTPRINT={}
+  if(unique.has('POST_MISMATCH')||unique.has('HOLE_EXTRA'))candidates.MOUNTS={}
+  if(unique.has('HEIGHT_HIGH'))candidates.HEADROOM={}
+  if(issues.some(i=>i.level==='unknown'))candidates.MEASURE={}
+ }
+ if(!Object.keys(candidates).length)candidates.HOLD={}
+ return {p,rect:board.rect,input,issues,gap,candidates}
+}
+ function compare(analyze,board,cfg,action) {
+  const before={...analyze(board,cfg),cfg}
+  if(!action)return {before,after:null}
+  if(typeof action!=='string'||!Object.hasOwn(before.candidates,action))throw Error('动作已失效，请重新选择。')
+  const patch=before.candidates[action]
+  if(!Object.keys(patch).length)throw Error('此操作需要人工核查，不自动修改。')
+  const next={...cfg,...patch}
+  const after={...analyze(board,next),cfg:next}
+  if(after.issues.length)throw Error('复算仍有未解决的约束。')
+  return {before,after}
+}
+ function start({board,presets,pcb},analyze,actions,compare,render,leq) {
+  const el=id=>document.getElementById(id)
+  const text=(id,t)=>{el(id).textContent=t}
+  const fmt=n=>Number.isFinite(n)?n.toFixed(3):'待测'
+  const controls=['center','width','height']
+  const toggles=['allowShift','allowWiden']
+  let snapshot=null
+  const scenario=()=>presets[el('scenario').value]
+  function reset(){
+    const c=scenario()
+    for(const k of controls)el(k).value=c[k]??presets.control[k]
+    for(const k of toggles)el(k).checked=c[k]
+    el('unknown').checked=c.height===null
+    refresh()
+  }
+  function capture(){
+    const cfg={...scenario()}
+    for(const k of controls)cfg[k]=Number(el(k).value)
+    for(const k of toggles)cfg[k]=el(k).checked
+    if(el('unknown').checked)cfg.height=null
+    el('height').disabled=cfg.height===null
+    for(const k of controls)text(k+'Value',fmt(cfg[k]))
+    return cfg
+  }
+  function element(tag,name,content){
+    const node=document.createElement(tag)
+    node.className=name
+    node.textContent=content
+    return node
+  }
+  function status(r) {
+    return r.issues.length?'需复核 '+r.issues.length+' 项':'本次范围内通过'
+  }
+  function plot(r,id) {
+    const {gap,cfg,input}=r
+    const lo=Math.min(...input.edges), hi=Math.max(...input.edges)
+    const low=cfg.center-cfg.width/2, high=cfg.center+cfg.width/2
+    const side=n=>leq(cfg.margin,n,lo,hi,cfg.center,cfg.width)
+    const display=el(id)
+    display.replaceChildren()
+    const caption=id==='original'?'输入':'复算'
+    display.append(element('strong','state',caption+'　'+status(r)))
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    svg.setAttribute('viewBox','0 0 560 114')
+    svg.setAttribute('role','img')
+    svg.setAttribute('aria-label',caption+'，X 轴投影。左余量 '+fmt(gap.left)+'，右余量 '+fmt(gap.right)+' 毫米')
+    function shape(type,attrs){
+      const node=document.createElementNS('http://www.w3.org/2000/svg',type)
+      for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+      svg.append(node)
+      return node
+    }
+    const X=n=>280+48*(n-r.p.x)
+    const bar=(l,h,y,height,fill)=>shape('rect',{x:X(l),width:X(h)-X(l),y,height,fill})
+    const line=(x,top,bottom,fill,dash='')=>shape('line',{x1:X(x),x2:X(x),y1:top,y2:bottom,stroke:fill,'stroke-width':2,'stroke-dasharray':dash||'none'})
+    // The aperture and part share the same X scale. Vertical extent is symbolic.
+    bar(low,high,28,56,'#d1f2e8')
+    bar(lo,hi,40,32,'#21436e')
+    for(const pos of [lo-cfg.margin,hi+cfg.margin])line(pos,9,100,'#334966','5 4')
+    for(const [edge,bodyEdge,n] of [[low,lo,gap.left],[high,hi,gap.right]]){
+      const color=side(n)?'#007665':'#b2331e'
+      if(!side(n))bar(Math.min(edge,bodyEdge),Math.max(edge,bodyEdge),40,32,'#d95633')
+      line(edge,21,91,color)
+      line(bodyEdge,35,77,'#172e4d')
+    }
+    shape('text',{x:280,y:63,'text-anchor':'middle',fill:'#fff','font-size':20}).textContent=r.p.ref+'  /  '+fmt(hi-lo)+' mm'
+    for(let i=-5;i<=5;i++)line(r.p.x+i,103,i%2===0?114:109,'#8d9cb2')
+    display.append(svg)
+    const gaps=element('div','gaps','')
+    for(const [label,n] of [['左',gap.left],['右',gap.right]])
+      gaps.append(element('span',side(n)?'pass':'fail',label+'侧 '+fmt(n)+(side(n)?' · 满足':n<0?' · 重叠':' · 不足')))
+    display.append(gaps)
+  }
+  function refresh(action=null){
+    snapshot=null
+    text('notice','')
+    el('changes').replaceChildren()
+    el('problems').replaceChildren()
+    el('original').replaceChildren()
+    el('revised').replaceChildren()
+    el('revised').hidden=true
+    el('undo').hidden=true
+    text('delta','')
+    try {
+      const cfg=capture()
+      const {before,after}=compare(analyze,board,cfg,action)
+      const result=after||before
+      plot(before,'original')
+      if(after){
+        el('revised').hidden=false
+        el('undo').hidden=false
+        plot(after,'revised')
+        const key=action==='SHIFT'?'center':'width'
+        const diff=after.cfg[key]-cfg[key]
+        text('delta',(key==='center'?'中心':'宽度')+' '+fmt(cfg[key])+' → '+fmt(after.cfg[key])+' mm　变化 '+(diff>0?'+':'')+fmt(diff)+' mm')
+      }
+      text('limit','每侧至少 '+fmt(cfg.margin)+' mm · 窗宽上限 '+fmt(cfg.maxWidth)+' mm')
+      text('bodyInfo','PCB 焊盘 '+result.p.pads.join('、')+'　要求引脚 '+cfg.pins.join('、')+'　限高 '+fmt(cfg.limit)+' mm')
+      text('verdict',status(result))
+      el('verdict').className=result.issues.length?'fail':'pass'
+      for(const issue of result.issues)el('problems').append(element('p','issue',issue.message+' · '+issue.code))
+      if(!result.issues.length)el('problems').append(element('p','pass','当前输入通过。仍需复核三维装配和实物公差。'))
+      if(!after)for(const [key,patch] of Object.entries(before.candidates)){
+        if(!Object.keys(patch).length){
+          el('changes').append(element('p','next',key+' · '+actions[key]))
+          continue
+        }
+        const button=element('button','primary',actions[key]+' → '+fmt(patch.center??patch.width)+' mm')
+        button.type='button'
+        button.addEventListener('click',()=>refresh(key))
+        el('changes').append(button)
+      }
+      snapshot={before,after,action:action||'SCAN'}
+    }catch(error){
+      text('verdict','无法复算')
+      el('verdict').className='fail'
+      text('notice',error.message)
+    }
+  }
+  async function evidence(data){
+    if(!globalThis.crypto?.subtle)throw Error('此浏览器未开放本地摘要计算，请下载约束后使用命令行生成报告。')
+    async function sign(row){
+      const body=new TextEncoder().encode(JSON.stringify([pcb,row.cfg]))
+      const bytes=await crypto.subtle.digest('SHA-256',body)
+      const request=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')
+      return {...row,pcb,request}
+    }
+    const {before,after,action}=data
+    return {before:await sign(before),action,after:after?await sign(after):null}
+  }
+  function download(name,type,body){
+    const url=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}))
+    const link=document.createElement('a')
+    link.href=url
+    link.download=name
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(url),10000)
+  }
+  for(const kind of ['report','evidence','config']){
+    el(kind).addEventListener('click',async()=>{
+      try{
+        const data=snapshot
+        if(!data)throw Error('没有可导出的结果。')
+        if(kind==='config'){
+          download('coupon.json','application/json',JSON.stringify((data.after||data.before).cfg,null,2))
+        }else{
+          const record=await evidence(data)
+          if(data!==snapshot)throw Error('输入发生变化，请重新导出。')
+          if(kind==='report')download('report.html','text/html',render(record.before,record.after,record.action))
+          else download('evidence.json','application/json',JSON.stringify(record,null,2))
+        }
+        text('notice','已请求下载。报告和证据按同一组参数分别导出。')
+      }catch(error){text('notice',error.message)}
+    })
+  }
+  for(const key of [...controls,...toggles,'unknown'])el(key).addEventListener('input',()=>refresh())
+  el('scenario').addEventListener('change',reset)
+  el('undo').addEventListener('click',()=>refresh())
+  el('reset').addEventListener('click',reset)
+  el('scenario').value='move'
+  reset()
+}
+ start({"board":{"parts":[{"ref":"J1","x":15.24,"y":10.16,"layer":1,"angle":0,"pads":["1","2"],"nets":{"1":"PROBE_A","2":"PROBE_B"}}],"holes":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"warnings":[],"displayOrigin":[0,0],"rect":[0,0,30.48,20.32],"footprintHoles":[],"padCenters":[{"ref":"J1","num":"1","x":13.97,"y":10.16},{"ref":"J1","num":"2","x":16.51,"y":10.16}]},"presets":{"move":{"ref":"J1","pins":["1","2"],"posts":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":7,"limit":8,"axis":"x","body":[6,3],"center":15.64,"width":7,"margin":0.3,"maxWidth":8,"allowShift":true,"allowWiden":false},"widen":{"ref":"J1","pins":["1","2"],"posts":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":7,"limit":8,"axis":"x","body":[6,3],"center":15.64,"width":7,"margin":0.3,"maxWidth":8,"allowShift":false,"allowWiden":true},"blocked":{"ref":"J1","pins":["1","2"],"posts":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":7,"limit":8,"axis":"x","body":[6,3],"center":15.64,"width":7,"margin":0.3,"maxWidth":8,"allowShift":false,"allowWiden":false},"unknown":{"ref":"J1","pins":["1","2"],"posts":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":null,"limit":8,"axis":"x","body":[6,3],"center":15.24,"width":7,"margin":0.3,"maxWidth":8,"allowShift":false,"allowWiden":false},"pad":{"ref":"J1","pins":["1","2","3"],"posts":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":7,"limit":8,"axis":"x","body":[6,3],"center":15.24,"width":7,"margin":0.3,"maxWidth":8,"allowShift":false,"allowWiden":false},"mount":{"ref":"J1","pins":["1","2"],"posts":[[4.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":7,"limit":8,"axis":"x","body":[6,3],"center":15.24,"width":7,"margin":0.3,"maxWidth":8,"allowShift":false,"allowWiden":false},"tall":{"ref":"J1","pins":["1","2"],"posts":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":9,"limit":8,"axis":"x","body":[6,3],"center":15.24,"width":7,"margin":0.3,"maxWidth":8,"allowShift":false,"allowWiden":false},"control":{"ref":"J1","pins":["1","2"],"posts":[[3.81,3.81,1.524],[26.67,16.51,1.524]],"tol":0.2,"radiusTol":0.05,"height":7,"limit":8,"axis":"x","body":[6,3],"center":15.24,"width":7,"margin":0.3,"maxWidth":8,"allowShift":false,"allowWiden":false}},"pcb":"b5cddf022418b4ea81bdf9e0b3e17debbcf1e72145df502c4c1b7d40a1d64011"},analyze,require('./bench').actions,compare,require('./render'),leq);
+})();</script></body></html>

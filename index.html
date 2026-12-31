@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="#嘉立创EDA AI生态热身赛 从原生自绘封装到公差复算，观看真实案例与模型工具选择。">
+<title>嘉立创EDA 自绘封装与板壳协同检查 Agent · 演示视频</title>
+<style>
+:root{color-scheme:dark;--mint:#71efcb;--fg:#edf3fb;--muted:#b5c7d7;--line:#304353}
+*{box-sizing:border-box}body{margin:0;background:#081521;color:var(--fg);font:16px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{width:min(1280px,92%);margin:auto}nav,footer,.controls{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}nav,footer{border-bottom:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:14px}nav strong{color:var(--mint);font:700 15px monospace;letter-spacing:.08em}a{color:var(--mint);text-underline-offset:4px}h1{font-size:clamp(24px,3.25vw,42px);line-height:1.3;margin:28px 0 10px;letter-spacing:.01em}p{margin:0 0 16px;color:var(--muted)}.panel{display:grid;grid-template-columns:minmax(0,3.3fr) minmax(265px,1fr);gap:24px;align-items:start}video{display:block;width:100%;aspect-ratio:16/9;background:#03090f;box-shadow:0 0 0 1px var(--line);border-radius:7px}.controls{font-size:14px;color:var(--muted);padding:12px 0}aside{padding:0 0 0 22px;border-left:1px solid var(--line)}h2{font-size:19px;margin:0 0 12px}button{color:var(--fg);font:inherit;background:transparent;border:0;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;cursor:pointer;width:100%;padding:13px 4px;text-align:left;font-size:15px}button span{color:var(--mint);font:14px monospace}button:hover,button[aria-current=true]{background:#143344}button:focus-visible,a:focus-visible{outline:3px solid #ffbc77;outline-offset:2px}
+.cta{display:block;background:var(--mint);color:#052c2b;font-weight:700;text-decoration:none;text-align:center;padding:11px;border-radius:5px;margin:18px 0 10px}aside p{font-size:14px}.proof{border-top:1px solid var(--line);margin-top:20px;padding:22px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}article{padding-right:15px}article p{font-size:15px}footer{border-top:1px solid var(--line);border-bottom:none;margin-bottom:20px}small{color:var(--muted)}@media(max-width:900px){.panel,.proof{grid-template-columns:1fr;gap:10px}aside{border:0;padding:0}nav,footer{gap:6px}h1{margin-top:22px}article{padding:0}.controls{gap:6px}}
+</style></head>
+<body><main>
+<nav><strong>BOARD / CASE</strong><span>#嘉立创EDA AI生态热身赛</span><a href="https://github.com/BUG423/board-case-review">GitHub 源码 ↗</a></nav>
+<h1>嘉立创EDA 自绘封装与板壳协同检查 Agent</h1>
+<p>窗口比器件宽 1 mm，为什么左边只剩 0.10 mm？跟着一块原生样板，从实测数据输入走到公差复核。</p>
+<section class="panel"><div>
+<video id="movie" controls playsinline preload="metadata" poster="poster.jpg" aria-label="板壳协同检查，时长两分零八秒" src="walkthrough.mp4">
+<track label="中文" kind="subtitles" srclang="zh" src="walkthrough.zh-CN.vtt"></video>
+<div class="controls"><span>02:08　·　无声演示　·　可选中文字幕</span><a href="walkthrough.mp4" download>下载视频</a> <a href="https://github.com/BUG423/board-case-review/blob/main/VIDEO.md">图文分章</a></div>
+</div><aside><h2>跳到关键步骤</h2>
+<button data-time="0"><span>00:00</span>识别自绘封装与孔位</button>
+<button data-time="16"><span>00:16</span>找出 0.40 mm 的偏心</button>
+<button data-time="25"><span>00:25</span>拦截违反锁定的操作</button>
+<button data-time="32"><span>00:32</span>让 Qwen 选择工具</button>
+<button data-time="41"><span>00:41</span>从 7.40 复算到 7.70</button>
+<button data-time="97"><span>01:37</span>偏好改变，决策翻转</button>
+<button data-time="109"><span>01:49</span>双锁定，保留未决项</button>
+<a class="cta" href="workshop.html">亲手调一次窗口 →</a>
+<p>只用内置样板，在浏览器内复算名义尺寸。无需账号或模型。</p></aside></section>
+<section class="proof">
+<article><h2><a href="https://github.com/BUG423/board-case-review/tree/main/native/Coupon">打开原生样板 ↗</a></h2><p>嘉立创EDA 专业版原生工程。按板上坐标绘制，器件包络和制造偏差来自合成约束。</p></article>
+<article><h2><a href="https://github.com/BUG423/board-case-review/tree/main/evidence">复核运行记录 ↗</a></h2><p>核对模型看到了什么、返回哪个动作、哪些问题仍未解决。偏好对照单独计分。</p></article>
+<article><h2><a href="https://github.com/BUG423/board-case-review/blob/main/REVIEW.md">查看失败与修正 ↗</a></h2><p>录像依据真实命令输出剪辑，等待已缩短。单轴验算不覆盖完整三维干涉，尚未实物试装。</p></article>
+</section>
+<footer><span>嘉立创EDA AI 生态热身赛 · AI Agent 赛道</span><a href="https://github.com/BUG423/board-case-review/archive/refs/heads/main.zip">下载完整项目 ZIP</a></footer>
+</main>
+<script>
+const movie=document.getElementById('movie'),items=Array.from(document.querySelectorAll('[data-time]'))
+for(const item of items)item.onclick=()=>{movie.currentTime=Number(item.dataset.time);movie.play().catch(()=>{});if(innerWidth<901)movie.scrollIntoView({block:'center'})}
+movie.ontimeupdate=()=>{const active=items.filter(el=>+el.dataset.time<=movie.currentTime).pop();for(const el of items)el.setAttribute('aria-current',el===active?'true':'false')}
+</script></body></html>
