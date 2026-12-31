@@ -10,26 +10,30 @@
 
 Node.js v24.19.0。官方是否计入不同厂商由主办方认定。每次只有 2 项产生名义尺寸修订、1 项无需改动、5 项保留未决。8/8 是在公开开发样例上的动作匹配数，不能外推为未见工程的准确率。这 8 个动作不负责判断真实板卡是否可以生产。
 
-## 扩展实测 · 一套输入，五个本地模型
+## 扩展实测 · 一套输入，7 个本地模型
 
-以下五家都按同一套八题、同一版逐题中文菜单实跑。OpenAI 用上表批量数值路线处理同一任务。Qwen、MiniCPM 两种提示都跑过，按开发方各算一次。初始记录仍然保留，便于复查视频中的旧提示。各版本原始输出并非全部成功。实际权重 SHA-256、实际提示 messages 和运行时间都留在对应 JSON。
+以下7 家都按同一套八题、同一版逐题中文菜单实跑。OpenAI 用上表批量数值路线处理同一任务。Qwen、MiniCPM 两种提示都跑过，按开发方各算一次。初始记录仍然保留，便于复查视频中的旧提示。各版本原始输出并非全部成功。实际权重 SHA-256、实际提示 messages 和运行时间都留在对应 JSON。
 
 |开发方|模型与权重来源|准确文件名|本次耗时|动作命中与记录|
 |---|---|---|---:|---|
 |Qwen · 阿里云|[Qwen2.5-1.5B-Instruct](https://modelscope.cn/models/Qwen/Qwen2.5-1.5B-Instruct-GGUF)|qwen2.5-1.5b-instruct-q4_k_m.gguf|19.03 s|[8/8](qwen-explicit.json)|
 |OpenBMB|[MiniCPM-2B-dpo](https://modelscope.cn/models/OpenBMB/MiniCPM-2B-dpo-q4_0-gguf)|MiniCPM-2B-dpo-Q4_0.gguf|40.21 s|[8/8](minicpm-explicit.json)|
-|智谱 AI|[GLM-Edge-1.5B-Chat](https://modelscope.cn/models/ZhipuAI/glm-edge-1.5b-chat-gguf)|ggml-model-Q4_K.gguf|19.17 s|[8/8](glm-explicit.json)|
+|智谱 AI|[GLM-Edge-1.5B-Chat](https://modelscope.cn/models/ZhipuAI/glm-edge-1.5b-chat-gguf)|ggml-model-Q4_K_M.gguf|19.17 s|[8/8](glm-explicit.json)|
 |上海人工智能实验室|[InternLM2.5-1.8B-Chat](https://modelscope.cn/models/Shanghai_AI_Laboratory/internlm2_5-1_8b-chat-gguf)|internlm2_5-1_8b-chat-q4_k_m.gguf|19.79 s|[8/8](internlm-explicit.json)|
 |Liquid AI|[LFM2-1.2B](https://modelscope.cn/models/LiquidAI/LFM2-1.2B-GGUF)|LFM2-1.2B-Q4_K_M.gguf|15.09 s|[8/8](lfm-explicit.json)|
+|Microsoft|[Phi-3 Mini 4K Instruct](https://modelscope.cn/models/microsoft/Phi-3-mini-4k-instruct-gguf)|Phi-3-mini-4k-instruct-q4.gguf|35.93 s|[8/8](phi-explicit.json)|
+|IBM|[Granite 3.3 2B Instruct](https://modelscope.cn/models/ibm-granite/granite-3.3-2b-instruct-GGUF)|granite-3.3-2b-instruct-Q4_K_M.gguf|42.05 s|[8/8](ibm-explicit.json)|
 
 先按下文准备 Node.js 和 node-llama-cpp 3.22.5。复现指定厂商只需对应一个权重文件。命令从仓库根目录执行。每次都重新计算样板，载入一份模型，独立调用八次。验收均为 SHIFT、WIDEN、HOLD、MEASURE、FOOTPRINT、MOUNTS、HEADROOM、KEEP，前两项的输出分别为中心 15.24 mm 和宽 7.40 mm。公差优化是另一步。
 
 ~~~sh
 node pilot.js gguf-explicit my-qwen.json qwen2.5-1.5b-instruct-q4_k_m.gguf
 node pilot.js gguf-explicit my-minicpm.json MiniCPM-2B-dpo-Q4_0.gguf
-node pilot.js gguf-explicit my-glm.json ggml-model-Q4_K.gguf
+node pilot.js gguf-explicit my-glm.json ggml-model-Q4_K_M.gguf
 node pilot.js gguf-explicit my-internlm.json internlm2_5-1_8b-chat-q4_k_m.gguf
 node pilot.js gguf-explicit my-lfm.json LFM2-1.2B-Q4_K_M.gguf
+node pilot.js gguf-explicit my-phi.json Phi-3-mini-4k-instruct-q4.gguf
+node pilot.js gguf-explicit my-ibm.json granite-3.3-2b-instruct-Q4_K_M.gguf
 ~~~
 
 无需模型即可复核。第一条逐项检查全部公开的共同任务记录。其余每条只需一个输入档案。
@@ -41,9 +45,11 @@ node pilot.js replay check-minicpm-v2.json evidence/minicpm-explicit.json
 node pilot.js replay check-glm-v2.json evidence/glm-explicit.json
 node pilot.js replay check-internlm-v2.json evidence/internlm-explicit.json
 node pilot.js replay check-lfm-v2.json evidence/lfm-explicit.json
+node pilot.js replay check-phi-v2.json evidence/phi-explicit.json
+node pilot.js replay check-ibm-v2.json evidence/ibm-explicit.json
 ~~~
 
-旧短句版 GLM 首轮 6/8、InternLM 7/8。LFM2 在未等待上下文释放时中断，修正资源回收后旧提示命中 5/8。只重问失败项、英文短句等探索也有误选。后来把窗口的改动权限写成完整短句，区分超高与缺测，给所有本地模型同一套映射表。每个请求的结构化返回仍可选全部八种动作，错误选项由程序拦截。SmolLM2-1.7B-Instruct 在新提示下为 6/8，未列入通过厂商。这些提示经过开发样例调试，不能用来评估泛化性能。五个本地模型测试定位为工具路由。另有使用 OpenAI 的[双可行解对照](../preference.md)，不能把它计算成所有厂商都通过了的任务。
+旧短句版 GLM 首轮 6/8、InternLM 7/8。LFM2 在未等待上下文释放时中断，修正资源回收后旧提示命中 5/8。只重问失败项、英文短句等探索也有误选。后来把窗口的改动权限写成完整短句，区分超高与缺测，给所有本地模型同一套映射表。每个请求的结构化返回仍可选全部八种动作，错误选项由程序拦截。SmolLM2-1.7B-Instruct 在新提示下为 6/8，未列入通过厂商。这些提示经过开发样例调试，不能用来评估泛化性能。本地模型测试定位为工具路由。另有使用 OpenAI 的[双可行解对照](../preference.md)，不能把它计算成所有厂商都通过了的任务。
 
 ## 复现实跑
 

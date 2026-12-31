@@ -19,6 +19,8 @@ const fingerprint = x => hash(JSON.stringify(x))
 // These original model names and GGUF digests come from the documented
 // development runs. No weights are downloaded or read by this command.
 const known = new Map([
+  ["Phi3","8a83c7fb9049a9b2e92266fa7ad04933bb53aa1e85136b7b30f1b8000ff2edef"],
+  ["Granite 3.3 2b Instruct","ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852"],
   ["internlm2_5-1_8b-chat","ceb5ea45cddf01b024f6d5d082bcac2d3fffbc62e72fcfa543cfc6f84b805873"],
   ["Glm Edge 1.5b Chat","c78e1b978b44cd4d88d4bdc81ada1ca26b0089c502704c4e527ff6dc11e08f75"],
   ["LFM2 1.2B","55175400e3f509a9616227afeffd58d87e80b9f628a5d3d54ada884d85221fed"],
@@ -26,6 +28,8 @@ const known = new Map([
   ['MiniCPM','11a358c270cb39f9b36ae9a227eee30c11dd9a93fc8161c395800fc4398063d1']
 ])
 const published = new Map([
+  ["phi-explicit.json",["local-gguf","Phi3"]],
+  ["ibm-explicit.json",["local-gguf","Granite 3.3 2b Instruct"]],
   ["qwen-explicit.json",["local-gguf","qwen2.5-1.5b-instruct"]],
   ["minicpm-explicit.json",["local-gguf","MiniCPM"]],
   ["internlm-explicit.json",["local-gguf","internlm2_5-1_8b-chat"]],
