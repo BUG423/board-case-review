@@ -6,7 +6,7 @@
 
 硬件工程师拿到 PCB，结构工程师给出壳体约束。这个 Agent 从专业版工程中读取真实焊盘和安装孔，找出不匹配的地方，再按允许修改的尺寸选择工具。每次修改只写新的约束副本，重新读取原板，用最坏公差再次验收。
 
-[下载离线实验页](https://raw.githubusercontent.com/BUG423/board-case-review/main/workshop.html) · [演示视频 · 2:08](https://raw.githubusercontent.com/BUG423/board-case-review/main/walkthrough.mp4) · [分章与字幕](VIDEO.md) · [多厂商实测](evidence/README.md) · [嘉立创原生样板](native/Coupon) · [评审记录](REVIEW.md)
+[▶ 观看演示和体验工具](https://bug423.github.io/board-case-review/) · [下载离线实验页](https://raw.githubusercontent.com/BUG423/board-case-review/main/workshop.html) · [下载 MP4 · 2:08](https://raw.githubusercontent.com/BUG423/board-case-review/main/walkthrough.mp4) · [分章与字幕](VIDEO.md) · [多厂商实测](evidence/README.md) · [嘉立创原生样板](native/Coupon) · [评审记录](REVIEW.md)
 
 ![三次开窗与单侧余量](overview.svg)
 

@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛 面向硬件与结构工程师，使用原创 Coupon 样板和实际运行记录，展示原生读板、约束拦截、Qwen 选择工具、公差复算及 OpenAI 设计偏好对照。画面为数据重绘与终端记录节选，等待已剪短，未试装。
 
-[观看 2 分 08 秒演示](walkthrough.mp4) · [九次运行记录](evidence/walkthrough.json) · [偏好对照记录](evidence/preferences.json)
+[在线观看 2 分 08 秒演示](https://bug423.github.io/board-case-review/) · [下载视频](walkthrough.mp4) · [九次运行记录](evidence/walkthrough.json) · [偏好对照记录](evidence/preferences.json)
 
 这是一段无声演示。命令和结果按实际输出节选排版，原生样板按坐标绘制。第 5 至第 7 章使用同一次运行，第 13 和第 14 章共用一次耗时 120.123 秒的 Codex 记录。页脚显示对应命令的运行耗时，视频已剪短等待过程。
 
