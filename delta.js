@@ -66,8 +66,8 @@ function audit(text,{allowLines=[]}={}) {
     if (!line.trim()) continue
     const pos = line.indexOf('||')
     assert(pos>0,'记录格式不支持')
-    const {type,id,ticket,...flags} = JSON.parse(line.slice(0,pos))
-    const v = JSON.parse(line.slice(pos+2).replace(/\|$/,'') || '{}')
+    const {type,id,ticket,...flags} = require('./strict')(line.slice(0,pos))
+    const v = require('./strict')(line.slice(pos+2).replace(/\|$/,'') || '{}')
     assert(label(type) && v && typeof v==='object' && !Array.isArray(v),'记录格式无效')
     if (type==='DOCHEAD') {
       board = v.docType==='PCB'
@@ -96,7 +96,7 @@ function audit(text,{allowLines=[]}={}) {
         refs.set(v.parentId,v.value)
       }
       if (type==='PAD_NET') {
-        const [kind,parent,num] = JSON.parse(id)
+        const [kind,parent,num] = require('./strict')(id)
         assert(kind==='PAD_NET' && label(parent) && label(num) && typeof v.padNet==='string','无效网络记录')
         if (!signals.has(parent)) signals.set(parent,new Map())
         const pads = signals.get(parent)

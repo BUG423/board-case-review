@@ -37,7 +37,7 @@ const mm = n => +(n*.0254).toFixed(3)
 function baseline(root,board,cfg) {
   const readText = f => fs.readFileSync(path.join(root,f),'utf8').replace(/^\uFEFF/,'')
   const read = f => readText(f).split(/\r?\n/).filter(l=>l.trim()).map(JSON.parse)
-  const p = JSON.parse(readText('project.json'))
+  const p = require('./strict')(readText('project.json'))
   const b = p.boards?.[board]
   assert(b && validId(b.pcb) && validId(b.schematic), '板名或文档标识错误')
   const sheetDir = 'SHEET/'+b.schematic
@@ -101,7 +101,7 @@ module.exports.splitBoard = splitBoard
 if (require.main === module) {
   try {
     const [root,board,config] = process.argv.slice(2)
-    const cfg = JSON.parse(fs.readFileSync(config,'utf8').replace(/^\uFEFF/,''))
+    const cfg = require('./strict')(fs.readFileSync(config,'utf8').replace(/^\uFEFF/,''))
     console.log(JSON.stringify(baseline(root,board,cfg),null,2))
   } catch (e) { console.error(e.message); process.exitCode = 1 }
 }

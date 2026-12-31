@@ -8,7 +8,7 @@ if(require.main===module){
  try{
   const key=process.argv[2]
   if(!key)throw Error('用法 node review.js pad|mount|height|slot|unknown|fixed|输入.json')
-  const x=Object.hasOwn(cases,key)?{...base,...cases[key]}:JSON.parse(require('fs').readFileSync(key,'utf8').replace(/^\uFEFF/,''))
+  const x=Object.hasOwn(cases,key)?{...base,...cases[key]}:require('./strict')(require('fs').readFileSync(key,'utf8').replace(/^\uFEFF/,''))
   const err=review(x)
   for(const line of [
    [x.ref??'未命名','引脚',x.pins,'焊盘',x.pads,'高度',x.height??'?', '/',x.limit,'mm'],

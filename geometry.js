@@ -65,6 +65,8 @@ function findings(input, sections) {
     if (numbers(pins) && numbers(pads)) {
       const present = new Set(pads)
       for (const pin of new Set(pins)) if (!present.has(pin)) add('PAD_MISSING',pads,pin,'无焊盘 '+pin)
+      const extra = [...present].filter(n => !pins.includes(n))
+      if (extra.length) add('PAD_ROLE_UNKNOWN',extra,pins,'核对无符号引脚的焊盘 '+extra.join(',')+' 是否为机械焊盘')
     }
   }
   if (sections.includes('mounts')) {
