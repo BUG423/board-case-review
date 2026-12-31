@@ -85,7 +85,7 @@ async function local(messages,file){
     const data=require('./strict')(reply)
     assert.deepEqual(Object.keys(data),['action'])
     choices['T'+i]=data.action
-   }finally{session.dispose();sequence.dispose()}
+   }finally{await session.dispose();await sequence.dispose()}
   }
   const modelName=model.fileInfo.metadata.general?.name
   assert(typeof modelName==='string'&&modelName,'模型文件缺少名称')
@@ -115,6 +115,8 @@ async function main(){
  if(mode==='gguf')result=await local(rows.map(describe),file)
  if(mode==='replay'){
   prior=load(file)
+  if(prior.provider!=='synthetic-test')require('./manifest').validateMetadata(prior)
+  else assert.equal(prior.model,'none','合成自测不得标注模型')
   if(prior.provider==='local-gguf')assert.deepEqual(prior.messages,rows.map(describe),'本地模型指令已变化')
   assert.equal(prior.request,request,'输入已变化')
   assert.deepEqual(prior.rows,rows,'原始测量与当前输入不一致')

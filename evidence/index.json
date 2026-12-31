@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "suite": [
+    "move",
+    "widen",
+    "blocked",
+    "unknown",
+    "pad",
+    "mount",
+    "tall",
+    "control"
+  ],
+  "pcb": "b5cddf022418b4ea81bdf9e0b3e17debbcf1e72145df502c4c1b7d40a1d64011",
+  "request": "75c6c8b95309bdbe2e64dd90c2700fb0c842d2578e1207c94ae5b66e79217136",
+  "rowsSha256": "c3dc115a3d5b7c8cdfbcb7d75e3119ec80b37ce8e5bfdcdeda0734f842f36a03",
+  "entriesSha256": "84b8cc6c3a754803785e6c2126e91241d16f02741c2c1916adfb14b2e4ffb38a",
+  "entries": [
+    {
+      "file": "minicpm.json",
+      "sha256": "df54c2edfeb8ca9c855342c4e15cbf59854fb09150218e84311034c348239c93",
+      "provider": "local-gguf",
+      "model": "MiniCPM",
+      "runtime": "node-llama-cpp CPU",
+      "node": "v24.19.0",
+      "time": "2026-12-31T21:40:47.705Z",
+      "elapsedMs": 24826,
+      "weights": "11a358c270cb39f9b36ae9a227eee30c11dd9a93fc8161c395800fc4398063d1",
+      "promptSha256": "ca8f0c4d9e1c2594bf8c0896b3fcb896a273a440a18df7d9c2a4d8a7efeeeee8",
+      "choicesSha256": "30ed6dfc380f4bf34bb0a34d027f39ef048f60371bd692044eb65716e9d61059",
+      "resultsSha256": "b3ad78c92ab5288924ddca1a0d228ca0b843a32d13598932efb6a04375adc78e",
+      "correct": 8,
+      "unresolved": 5
+    },
+    {
+      "file": "openai.json",
+      "sha256": "eddb476ca8bc8341c9134df14cd1748f036310ceaadbb78453f6c1411451eaad",
+      "provider": "openai",
+      "model": "gpt-6.3-astra",
+      "runtime": "OpenAI Codex v0.180.0",
+      "node": "v24.19.0",
+      "time": "2026-12-31T21:42:23.152Z",
+      "elapsedMs": 120319,
+      "weights": null,
+      "promptSha256": "75c6c8b95309bdbe2e64dd90c2700fb0c842d2578e1207c94ae5b66e79217136",
+      "choicesSha256": "30ed6dfc380f4bf34bb0a34d027f39ef048f60371bd692044eb65716e9d61059",
+      "resultsSha256": "b3ad78c92ab5288924ddca1a0d228ca0b843a32d13598932efb6a04375adc78e",
+      "correct": 8,
+      "unresolved": 5
+    },
+    {
+      "file": "qwen.json",
+      "sha256": "5cc3e02cbdfa4d4e2e826917b148b80745656563e5083fe0d2263e97cd56f821",
+      "provider": "local-gguf",
+      "model": "qwen2.5-1.5b-instruct",
+      "runtime": "node-llama-cpp CPU",
+      "node": "v24.19.0",
+      "time": "2026-12-31T21:40:37.104Z",
+      "elapsedMs": 14273,
+      "weights": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "promptSha256": "ca8f0c4d9e1c2594bf8c0896b3fcb896a273a440a18df7d9c2a4d8a7efeeeee8",
+      "choicesSha256": "30ed6dfc380f4bf34bb0a34d027f39ef048f60371bd692044eb65716e9d61059",
+      "resultsSha256": "b3ad78c92ab5288924ddca1a0d228ca0b843a32d13598932efb6a04375adc78e",
+      "correct": 8,
+      "unresolved": 5
+    }
+  ]
+}
