@@ -1,0 +1,65 @@
+[
+  {
+    "error": "",
+    "cmd": "node native/reopen.js",
+    "stdout": "{\n  \"validation\": {\n    \"error\": 0,\n    \"warning\": 0,\n    \"info\": 1,\n    \"byCode\": {\n      \"REF_UNVERIFIABLE\": 1\n    }\n  },\n  \"runs\": [\n    {\n      \"editor\": \"4.1.148\",\n      \"components\": 1,\n      \"placements\": [\n        [\n          \"J1\",\n          600,\n          -400,\n          1,\n          0\n        ]\n      ],\n      \"pads\": [\n        [\n          \"1\",\n          \"PROBE_A\",\n          550,\n          -400\n        ],\n        [\n          \"2\",\n          \"PROBE_B\",\n          650,\n          -400\n        ]\n      ],\n      \"holes\": [\n        [\n          \"CIRCLE\",\n          150,\n          -150,\n          60\n        ],\n        [\n          \"CIRCLE\",\n          1050,\n          -650,\n          60\n        ]\n      ],\n      \"multilayerFills\": 2,\n      \"outlinePolylines\": 1,\n      \"drc\": {\n        \"state\": \"passed\",\n        \"totalCount\": 0,\n        \"failedItems\": 0,\n        \"checkedAt\": 1798753681087\n      }\n    },\n    {\n      \"editor\": \"4.1.148\",\n      \"components\": 1,\n      \"placements\": [\n        [\n          \"J1\",\n          600,\n          -400,\n          1,\n          0\n        ]\n      ],\n      \"pads\": [\n        [\n          \"1\",\n          \"PROBE_A\",\n          550,\n          -400\n        ],\n        [\n          \"2\",\n          \"PROBE_B\",\n          650,\n          -400\n        ]\n      ],\n      \"holes\": [\n        [\n          \"CIRCLE\",\n          150,\n          -150,\n          60\n        ],\n        [\n          \"CIRCLE\",\n          1050,\n          -650,\n          60\n        ]\n      ],\n      \"multilayerFills\": 2,\n      \"outlinePolylines\": 1,\n      \"drc\": {\n        \"state\": \"passed\",\n        \"totalCount\": 0,\n        \"failedItems\": 0,\n        \"checkedAt\": 1798753695546\n      }\n    }\n  ]\n}",
+    "code": 0,
+    "ms": 30628
+  },
+  {
+    "error": "",
+    "cmd": "node bench.js cases/widen.json",
+    "stdout": "J1   (15.240, 10.160) mm   PAD 1,2   PCB b5cddf0224\n窗口 x   中心 15.640   宽 7.000   单侧要求 0.300 mm\n左右余量 0.100 / 0.900 mm   REVIEW\nWINDOW_CLEARANCE   窗口余量不足 0.10 mm\n可选 WIDEN 保持中心，扩大开窗",
+    "code": 2,
+    "ms": 96
+  },
+  {
+    "error": "建议未获当前约束允许",
+    "cmd": "node bench.js cases/widen.json SHIFT",
+    "stdout": "J1   (15.240, 10.160) mm   PAD 1,2   PCB b5cddf0224\n窗口 x   中心 15.640   宽 7.000   单侧要求 0.300 mm\n左右余量 0.100 / 0.900 mm   REVIEW\nWINDOW_CLEARANCE   窗口余量不足 0.10 mm\n可选 WIDEN 保持中心，扩大开窗",
+    "code": 1,
+    "ms": 108
+  },
+  {
+    "error": "",
+    "cmd": "node assist.js cases/widen.json cases/tolerance.json --local=../qwen-checked.gguf film2",
+    "stdout": "J1   (15.240, 10.160) mm   PAD 1,2   PCB b5cddf0224\n窗口 x   中心 15.640   宽 7.000   单侧要求 0.300 mm\n左右余量 0.100 / 0.900 mm   REVIEW\nWINDOW_CLEARANCE   窗口余量不足 0.10 mm\n可选 WIDEN 保持中心，扩大开窗\n动作 WIDEN\nINPUT REVIEW 宽 7 最坏左余量 待复核\nNOMINAL REVIEW 宽 7.4 最坏左余量 0.15\nBUDGET PASS 宽 7.7 最坏左余量 0.3",
+    "code": 0,
+    "ms": 5200
+  },
+  {
+    "error": "",
+    "cmd": "node tolerance.js film2/revised.json cases/tolerance.json",
+    "stdout": "{\n  \"unit\": \"mm\",\n  \"pcb\": \"b5cddf022418b4ea81bdf9e0b3e17debbcf1e72145df502c4c1b7d40a1d64011\",\n  \"request\": \"8148e91c13439379995eff9c542bcd71c2ec8c0f5c7e64f4673dc973d298b87d\",\n  \"budgetHash\": \"cd07460269e8c1626d6288b4e306edd268643313a96e40430d9ff28ab7d3d3e9\",\n  \"ref\": \"J1\",\n  \"status\": \"PASS\",\n  \"stage\": \"worst-case\",\n  \"issues\": [],\n  \"window\": {\n    \"shrink\": 0.15,\n    \"left\": 0.3,\n    \"right\": 1.1,\n    \"required\": 0.3,\n    \"maxWidth\": 7.76,\n    \"edgeReserve\": 10.9\n  },\n  \"stack\": {\n    \"high\": 7.2,\n    \"low\": 7.9,\n    \"gap\": 0.7,\n    \"required\": 0.2\n  },\n  \"mount\": {\n    \"guaranteed\": true,\n    \"pairs\": [\n      {\n        \"post\": [\n          3.81,\n          3.81,\n          1.524\n        ],\n        \"hole\": [\n          3.81,\n          3.81,\n          1.524\n        ],\n        \"offset\": 0,\n        \"minRadius\": 1.494,\n        \"maxInsert\": 1.32,\n        \"worstOffset\": 0.09,\n        \"gap\": 0.084,\n        \"required\": 0.05,\n        \"fit\": true\n      },\n      {\n        \"post\": [\n          26.67,\n          16.51,\n          1.524\n        ],\n        \"hole\": [\n          26.67,\n          16.51,\n          1.524\n        ],\n        \"offset\": 0,\n        \"minRadius\": 1.494,\n        \"maxInsert\": 1.32,\n        \"worstOffset\": 0.09,\n        \"gap\": 0.084,\n        \"required\": 0.05,\n        \"fit\": true\n      }\n    ]\n  }\n}",
+    "code": 0,
+    "ms": 96
+  },
+  {
+    "error": "",
+    "cmd": "node bench.js cases/unknown.json",
+    "stdout": "J1   (15.240, 10.160) mm   PAD 1,2   PCB b5cddf0224\n窗口 x   中心 15.240   宽 7.000   单侧要求 0.300 mm\n左右余量 0.500 / 0.500 mm   REVIEW\nHEIGHT_UNKNOWN   净高待测\n可选 MEASURE 待测数据补齐后再验",
+    "code": 2,
+    "ms": 88
+  },
+  {
+    "error": "",
+    "cmd": "node bench.js cases/pad.json",
+    "stdout": "J1   (15.240, 10.160) mm   PAD 1,2   PCB b5cddf0224\n窗口 x   中心 15.240   宽 7.000   单侧要求 0.300 mm\n左右余量 0.500 / 0.500 mm   REVIEW\nPAD_MISSING   无焊盘 3\n可选 FOOTPRINT 回查器件引脚与封装定义",
+    "code": 2,
+    "ms": 89
+  },
+  {
+    "error": "",
+    "cmd": "node bench.js cases/mount.json",
+    "stdout": "J1   (15.240, 10.160) mm   PAD 1,2   PCB b5cddf0224\n窗口 x   中心 15.240   宽 7.000   单侧要求 0.300 mm\n左右余量 0.500 / 0.500 mm   REVIEW\nPOST_MISMATCH   支柱错位 4.81,3.81,1.524\nHOLE_EXTRA   多余孔 1\n可选 MOUNTS 复核安装基准与孔位",
+    "code": 2,
+    "ms": 92
+  },
+  {
+    "error": "",
+    "cmd": "node pilot.js gguf run2.json ../qwen-checked.gguf",
+    "stdout": "move SHIFT OK {\"center\":15.24}\nwiden WIDEN OK {\"width\":7.4}\nblocked HOLD OK {}\nunknown MEASURE OK {}\npad FOOTPRINT OK {}\nmount MOUNTS OK {}\ntall HEADROOM OK {}\ncontrol KEEP OK {}",
+    "code": 0,
+    "ms": 12100
+  }
+]

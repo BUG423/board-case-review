@@ -1,50 +1,92 @@
 # 嘉立创EDA 自绘封装与板壳协同检查 Agent
+
 #嘉立创EDA AI生态热身赛
 
-目标为离线检查焊盘编号、安装孔与壳体支柱匹配、器件净高。公开案例只用合成数据。
-## 运行与验收
-安装 Node.js 22 或更高版本，无需第三方依赖。执行 node --test check.test.js。
+**窗口比器件宽 1 mm，为什么装配余量仍然不够？**
 
-|案例|预期|
-|---|---|
-|正常|无异常|
-|孔偏移 1 mm|错位并发现多余孔|
-|少 2 号焊盘|提示无焊盘 2|
-|9 mm 器件放入 8 mm 空间|超高 1 mm|
-|高度缺失|净高待测|
+硬件工程师拿到 PCB，结构工程师给出壳体约束。这个 Agent 从专业版工程中读取真实焊盘和安装孔，找出不匹配的地方，再按允许修改的尺寸选择工具。每次修改只写新的约束副本，重新读取原板，用最坏公差再次验收。
 
-将专业版 V2 epro 副本解压至 input，执行 node check.js input "完整板名" config.json 。配置示例为
-```json
-{"mounts":["MH1"],"holes":[[5,5]],"height":{"MH1":7},"top":8,"bottom":4}
-```
-仅处理单页板，单位 mm，坐标为 PCB 原点向右向下。按位号指定支柱，合并同坐标，孔偏差阈值 0.2 mm。板内封装须人工确认。当前仅检查编号存在性及给定高度，不验证信号语义、焊盘尺寸和完整三维干涉。eprj3 导入后的文件可用 verify.js 比对。CLI 由操作者另行调用。
+[下载离线实验页](https://raw.githubusercontent.com/BUG423/board-case-review/main/workshop.html) · [演示视频](walkthrough.mp4) · [三组模型实测](evidence/README.md) · [嘉立创原生样板](native/Coupon) · [评审记录](REVIEW.md)
 
-## 复核专业版转换结果
-在 Codex 中加载 SKILL.md，指定单板副本、结构参数及只读检查范围。将 check.js 的标准输出保存为 baseline.json。桌面端离线导入后运行 node verify.js 目标.epcb2 baseline.json。单矩形板框、单页、位号唯一时，输出器件数与框尺寸。发现位号、位置、层、角度或焊盘网络不一致时退出报错。仅比较已导入文件，不自动转换。模型调用和实物测量需另行记录。
+![三次开窗与单侧余量](overview.svg)
 
-## 双项目测试
-运行 node --test 验证封装、限高、窗口和孔轴。window.js 的 project 先扣除封装原点再旋转，适用于顶面。clearance 比较投影区间与窗口两边余量。delta.js 的 checkHoles 接受同单位的 [x,y,半径] 列表，默认容差 0.05，必须一一匹配。
+样板是原创教学试片 Coupon。原生 PCB 只有自绘 J1、两个探针焊盘、两个圆孔和矩形板框。6 mm 器件包络来自外部约束，不取丝印宽度。程序不写 PCB、不会替你投板，也不保证实物适配。
 
-针对第二个风扇转接板案例，运行 node delta.js 原版.epcb2 修订版.epcb2 。比较元件、焊盘网络、过孔、规则、轮廓、覆铜边界和非目标走线，允许 FAN_FG、NTC_ADC、ISP_RXD 重新走线。输出孔位以 mil 计，另需与安装基准比较。原生 DRC 无违规仍可能少孔，因此必须在落盘重开后独立检查。此工具不验证阻抗、电源载流和实物尺寸。公开测试均为合成数据。
+## 先玩一分钟
 
+下载仓库 ZIP 并解压，双击 workshop.html 即可离线体验。选“移动窗口”，点击平移，观察左右余量从 0.10 / 0.90 变成 0.50 / 0.50 mm。试试锁定宽度和中心，或勾选高度未测。可回退、导出报告和证据。页面只演示**名义尺寸**，不调用模型。要检查加工偏差，继续下面的命令。
 
-## 一分钟复现
+## 从原生工程复现两轮修订
 
-[演示视频](demo.mp4) · #嘉立创EDA AI生态热身赛
+安装 Node.js 22 或更新版本，在仓库根目录打开终端。纯几何计算和记录复查无需安装依赖。输出路径必须尚不存在。首次运行推荐下面四条命令。
 
-视频说明为合成 J1 的六次独立命令输出回放，逐项展示问题、修订建议与修订后基线。视频无声，未录制真实工程。将本仓库目录作为 Codex Skill 加载，或在 Codex 中明确要求按 SKILL.md 执行。示例请求为“按 SKILL.md 检查以下合成案例，列出失败依据、修改量和复测结果，不改工程”。在仓库根目录分别运行下表命令。
+~~~sh
+node --test
+node assist.js cases/widen.json cases/tolerance.json
+node assist.js cases/widen.json cases/tolerance.json cases/decision.json out-fit
+node tolerance.js out-fit/revised.json cases/tolerance.json
+~~~
 
-|命令|验收依据|退出码|
+1. 测试全部通过。第二条生成宿主可以读取的请求，包括输入指纹、可选工具及其预计结果。
+2. 第三条使用公开的示例决策 WIDEN，不会请求模型。保持窗中心 15.64 mm，先试 7.40 mm，扣去单侧预算 0.15 mm 后仅余 0.15 mm，仍不满足 0.30 mm。再扩到 7.70 mm，最坏左余量为 0.30 mm。trace.json 记录过程，只有发现有效改动才写 revised.json。
+3. 最后一条重新读板验证。样例中竖向间隙 0.70 mm，最坏径向间隙 0.084 mm。等于要求表示刚好达标，未计额外储备。若输入改变，原决策必须失效。
+4. 在桌面端安装并启动嘉立创 EDA 专业版，确认命令行可用后运行 node native/reopen.js。也可传入可执行文件完整路径。该可选步骤在独立副本用 CLI 开两次原生样板，读取实体并运行 DRC。[验证记录与版本](native/README.md)包含 1 条格式引用提示。
+
+## 让模型实际参与
+
+宿主可以加载 [SKILL.md](SKILL.md)。请它“在锁定窗口中心的条件下复核 cases/widen.json 和 cases/tolerance.json，从原板重算。复验不通过就保留问题，不改板”。宿主读取 --plan 返回的证据，选择 action，将它与 id 写入新的决策文件。程序重新检查文件、预算、动作权限和改后结果。未知高度、引脚错位等不会靠修改阈值消除。
+
+另有独立运行器。已登录的 Codex CLI 可用第一条进行真实调用；本地 GGUF 可用第二条直接检查并修订；第三条仅复核留档。模型安装、版本、权重来源、完整命令、运行记录和早期失败见[实测说明](evidence/README.md)。
+
+~~~sh
+node pilot.js codex my-openai.json
+node assist.js cases/widen.json cases/tolerance.json --local=qwen2.5-1.5b-instruct-q4_k_m.gguf fit-local
+node pilot.js replay check-openai.json evidence/openai.json
+~~~
+
+模型选择工具，不负责确定毫米数。OpenAI、Qwen 和 MiniCPM 在同一版本、同一套 8 个公开开发案例上各命中 8 个工具动作。批量数值提示与逐条短句适配器不同，结果不代表模型能力排名，也不代表处理了 8 个故障。仅两个案例实际产生名义修订，一个对照无需改动，五个需人工核对。支持本地推理；私有板切勿放进公开仓库。
+
+## 目标验收表
+
+每条可独立执行。bench 退出 0 表示本次名义检查通过，2 表示尚有未解决项，1 表示输入或动作被拒。assist 使用公差预算，可能拒绝 bench 通过的结果。
+
+|目标|命令|预期|
 |---|---|---|
-|node review.js pad|缺 2 号焊盘|2|
-|node review.js mount|支柱错位，多余孔 1|2|
-|node review.js height|超高 1 mm|2|
-|node review.js slot|仅余 0.10 mm，要求 0.30 mm|2|
-|node review.js unknown|净高待测|2|
-|node review.js fixed|修订基线四项通过|0|
+|原生板来源|node native/read.js native/Coupon/pcb/Coupon.epcb2|J1 有 1、2 号实体焊盘、2 个安装孔|
+|锁宽平移|node bench.js cases/move.json SHIFT out-move|中心 15.24，宽 7.00，退出 0，生成 report.html|
+|锁中心扩宽|node bench.js cases/widen.json WIDEN|宽 7.40，名义通过，退出 0|
+|禁止越权|node bench.js cases/widen.json SHIFT|拒绝平移，退出 1|
+|双锁定|node bench.js cases/blocked.json|HOLD，退出 2|
+|未知数据|node bench.js cases/unknown.json|HEIGHT_UNKNOWN，退出 2|
+|缺少焊盘|node bench.js cases/pad.json|外部要求第 3 脚，PAD_MISSING，退出 2|
+|错位安装孔|node bench.js cases/mount.json|POST_MISMATCH 与 HOLE_EXTRA，退出 2|
+|超高|node bench.js cases/tall.json|高出 1 mm，退出 2|
+|正常对照|node bench.js cases/control.json|KEEP，退出 0|
+|公差复核|node tolerance.js cases/control.json cases/tolerance.json|两侧最坏值均为 0.35 mm|
+|试装量规几何|node tooling.js out-gauge|生成 A/B 量规、STL、纸样和尺寸记录，无实物试验|
 
-自定义数据可用 node -p "JSON.stringify(require('./review').base)" 取得 JSON 模板，按 UTF-8 保存后执行 node review.js example.json。edges 是开窗轴向器件边缘坐标，center 是窗口中心，width 是宽度，margin 是单侧最小余量。输入须为同一坐标系，单位 mm。该入口按单个器件检查，孔位使用顺序匹配，密集重叠容差区需人工复核。fixed 是预制对照组，程序不会自动改板。
+## 换成自己的板
 
-## 模型使用记录
+建议先看 [原生读取范围](native/README.md)、[公差预算说明](tolerance.md)和[改版保护](geometry.md)。从已保存的专业版工程副本找出单块板的 pcb/*.epcb2。复制 cases/control.json 并填写真实数据，另复制 cases/tolerance.json 填入真实工艺规格。不要直接套用示例公差。重复 JSON 键、非法数值和不支持的字段会被拒绝。
 
-本轮由 OpenAI Codex（GPT-6）根据板壳复核目标编写命令入口、构造独立故障和复测用例，执行 node --test 得到 18 项通过，并逐条执行上述命令制作回放。模型负责选择工具、解释结果及提出修订，几何和退出码由本地 Node.js 确定，无需模型密钥即可复跑。验收时应将实测数据与模型建议分列，禁止将输入缺失或未覆盖项报告为通过。
+~~~sh
+node bench.js input/part.json SCAN out-review input/board.epcb2
+node assist.js input/part.json input/budget.json --plan out-request.json input/board.epcb2
+node assist.js input/part.json input/budget.json input/decision.json out-result input/board.epcb2
+node delta.js input/old.epcb2 input/new.epcb2
+~~~
+
+- ref 选择一个顶层位号。pins 是外部引脚要求。实体焊盘来自内嵌封装。body 为以封装放置原点为中心的矩形长宽，旋转后取 axis 的一维投影。偏心包络需另建基准。
+- 全部结构尺寸以 mm 表示，PCB 绝对坐标向右向下。posts 每项为 X、Y、目标板孔半径，第三项并非插入件半径。tol 和 radiusTol 是名义匹配公差；真实插柱另填预算。height 与 limit 是实测叠高和可用净高。
+- center、width、margin、maxWidth 分别为窗中心、窗宽、要求的最小单侧余量和最大窗宽。allowShift、allowWiden 为布尔许可。每次只改一个量。未求解复合移动、多个器件的共同装配姿态、斜壁、完整三维干涉或真实加工误差。
+- 旧版单页可先运行 node check.js input "完整板名" config.json 生成 UTF-8 JSON 基线，再以 node verify.js converted.epcb2 baseline.json 按位号对照坐标、层、角度与网络表。位置比较精度为 0.001 mm。缺少板框基线时 outlineCompared 为 false。同版改动用 delta.js 默认锁定所有走线。网络表一致无法证明铜线导通或阻抗合格。
+- 早期命令 node review.js pad 等只用于基础单元演示。早期七次本地提交随首次网页发布保存在 board-case-review.bundle，可用 git clone board-case-review.bundle history 查看。后续迭代见公开主分支，未倒填记录。
+
+## 视频简介
+
+#嘉立创EDA AI生态热身赛
+
+[92 秒的演示](walkthrough.mp4)以真实命令记录剪辑，展示嘉立创原生重开、错误动作拦截、本地 Qwen 选择工具、最坏公差复算及未决项。等待时间已缩短，画面为终端输出排版，非桌面录屏。[九次命令的输出和耗时](evidence/walkthrough.json)可核对。视频中父目录的 qwen-checked.gguf 是同一权重的本地文件名。旧版 demo.mp4 为初期回放。
+
+欢迎提交脱敏的最小反例，写明工具版本、输入、命令、预期和实际输出。请勿附带商业工程、账号资料或密钥。
+

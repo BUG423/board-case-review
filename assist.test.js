@@ -43,3 +43,11 @@ test('只平移时不扩宽，模型只读预设事实与允许工具',()=>{
  assert.deepEqual(solve(c,'SHIFT').revised,{...c,center:15.24})
  assert.doesNotMatch(JSON.stringify(request(p)),/PROBE|J1|\.epcb/)
 })
+test('名义合格但最坏单侧 0.20，保持窗宽自动回中',()=>{
+ const cfg={...fixture('move'),center:15.39}
+ const r=solve(cfg,'SHIFT')
+ assert.equal(r.trace[0].check.window.left,0.20)
+ assert.deepEqual(r.revised,{...cfg,center:15.24})
+ assert.equal(r.proof.window.left,.35)
+ assert.equal(r.proof.window.right,.35)
+})
