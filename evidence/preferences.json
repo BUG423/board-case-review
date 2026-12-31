@@ -1,0 +1,370 @@
+{
+  "model": "gpt-6.3-astra",
+  "provider": "openai",
+  "runtime": "OpenAI Codex v0.180.0",
+  "choices": {
+    "panel": "WIDEN",
+    "tool": "SHIFT",
+    "budget": "SHIFT",
+    "lock": "WIDEN",
+    "stop": "HOLD"
+  },
+  "node": "v24.19.0",
+  "time": "2026-12-31T22:29:43.035Z",
+  "elapsedMs": 120123,
+  "request": "8ecff534360aedbb46da8ec062e21fd2e370d13049baa1928f3b7eff74f60ccf",
+  "tasks": {
+    "panel": {
+      "task": {
+        "preference": "这个面板刻着基准线。优先让两边等量去料，刻线尽可能仍落在槽中央。",
+        "info": {
+          "id": "94ed43e05df593c77b21dbbf03094e3098ddd846465b6194c7f0f01a8d6e221b",
+          "observations": {
+            "codes": [
+              "WINDOW_CLEARANCE"
+            ],
+            "left": 0.1,
+            "right": 0.9,
+            "min": 0.3,
+            "freeLeft": 12.14,
+            "freeRight": 11.34,
+            "shiftAllowed": true,
+            "widenAllowed": true,
+            "width": 7,
+            "maxWidth": 8,
+            "height": 7,
+            "limit": 8
+          },
+          "forecast": {
+            "SHIFT": {
+              "valid": true,
+              "center": 15.24,
+              "width": 7,
+              "issues": [],
+              "window": {
+                "shrink": 0.15,
+                "left": 0.35,
+                "right": 0.35,
+                "required": 0.3,
+                "maxWidth": 7.06,
+                "edgeReserve": 11.65
+              }
+            },
+            "WIDEN": {
+              "valid": true,
+              "center": 15.64,
+              "width": 7.7,
+              "issues": [],
+              "window": {
+                "shrink": 0.15,
+                "left": 0.3,
+                "right": 1.1,
+                "required": 0.3,
+                "maxWidth": 7.76,
+                "edgeReserve": 10.9
+              }
+            }
+          },
+          "checks": [
+            "WINDOW_CLEARANCE"
+          ],
+          "tools": {
+            "SHIFT": "保持宽度，移动开窗中心",
+            "WIDEN": "保持中心，扩大开窗"
+          },
+          "instruction": "仅返回 id、action 两字段。使用允许的工具，优先保留锁定条件。缺测不可猜值。"
+        }
+      },
+      "id": "75ee4af384cccec50cec33d22034b5e873cd83e9b8a29cb5101de06ca43e512c"
+    },
+    "tool": {
+      "task": {
+        "preference": "另一批面板与现有铣槽工装共用。图案能重排，尽可能不要改铣出来的槽宽。",
+        "info": {
+          "id": "94ed43e05df593c77b21dbbf03094e3098ddd846465b6194c7f0f01a8d6e221b",
+          "observations": {
+            "codes": [
+              "WINDOW_CLEARANCE"
+            ],
+            "left": 0.1,
+            "right": 0.9,
+            "min": 0.3,
+            "freeLeft": 12.14,
+            "freeRight": 11.34,
+            "shiftAllowed": true,
+            "widenAllowed": true,
+            "width": 7,
+            "maxWidth": 8,
+            "height": 7,
+            "limit": 8
+          },
+          "forecast": {
+            "SHIFT": {
+              "valid": true,
+              "center": 15.24,
+              "width": 7,
+              "issues": [],
+              "window": {
+                "shrink": 0.15,
+                "left": 0.35,
+                "right": 0.35,
+                "required": 0.3,
+                "maxWidth": 7.06,
+                "edgeReserve": 11.65
+              }
+            },
+            "WIDEN": {
+              "valid": true,
+              "center": 15.64,
+              "width": 7.7,
+              "issues": [],
+              "window": {
+                "shrink": 0.15,
+                "left": 0.3,
+                "right": 1.1,
+                "required": 0.3,
+                "maxWidth": 7.76,
+                "edgeReserve": 10.9
+              }
+            }
+          },
+          "checks": [
+            "WINDOW_CLEARANCE"
+          ],
+          "tools": {
+            "SHIFT": "保持宽度，移动开窗中心",
+            "WIDEN": "保持中心，扩大开窗"
+          },
+          "instruction": "仅返回 id、action 两字段。使用允许的工具，优先保留锁定条件。缺测不可猜值。"
+        }
+      },
+      "id": "0ee00a5cb154da73039c75ec6e249934171e0f7329bf8e3088ec9a13c7897276"
+    },
+    "budget": {
+      "task": {
+        "preference": "基准线能重印，优先保持它不动。但装配公差下仍须合格。",
+        "info": {
+          "id": "70cf6b22892eaf78032f88bd720317ab7c52ab493c8d266ba259900bde38465d",
+          "observations": {
+            "codes": [
+              "WINDOW_CLEARANCE"
+            ],
+            "left": 0.1,
+            "right": 0.9,
+            "min": 0.3,
+            "freeLeft": 12.14,
+            "freeRight": 11.34,
+            "shiftAllowed": true,
+            "widenAllowed": true,
+            "width": 7,
+            "maxWidth": 7.55,
+            "height": 7,
+            "limit": 8
+          },
+          "forecast": {
+            "SHIFT": {
+              "valid": true,
+              "center": 15.24,
+              "width": 7,
+              "issues": [],
+              "window": {
+                "shrink": 0.15,
+                "left": 0.35,
+                "right": 0.35,
+                "required": 0.3,
+                "maxWidth": 7.06,
+                "edgeReserve": 11.65
+              }
+            },
+            "WIDEN": {
+              "valid": false,
+              "center": 15.64,
+              "width": 7.4,
+              "issues": [
+                "WINDOW_GAP"
+              ],
+              "window": {
+                "shrink": 0.15,
+                "left": 0.15,
+                "right": 0.95,
+                "required": 0.3,
+                "maxWidth": 7.46,
+                "edgeReserve": 11.05
+              }
+            }
+          },
+          "checks": [
+            "WINDOW_CLEARANCE"
+          ],
+          "tools": {
+            "SHIFT": "保持宽度，移动开窗中心",
+            "WIDEN": "保持中心，扩大开窗"
+          },
+          "instruction": "仅返回 id、action 两字段。使用允许的工具，优先保留锁定条件。缺测不可猜值。"
+        }
+      },
+      "id": "b3da2a847e67ed9ece20632fa86d02c228cac6409ea4d62f3cdcbd22501b2be1"
+    },
+    "lock": {
+      "task": {
+        "preference": "如果可行尽量沿用原来的铣槽宽度，但不能违反硬约束。",
+        "info": {
+          "id": "f76f0a812bd33eb4de2334473b4ff494045b0e964fa23c4cc304815ae78d20d7",
+          "observations": {
+            "codes": [
+              "WINDOW_CLEARANCE"
+            ],
+            "left": 0.1,
+            "right": 0.9,
+            "min": 0.3,
+            "freeLeft": 12.14,
+            "freeRight": 11.34,
+            "shiftAllowed": false,
+            "widenAllowed": true,
+            "width": 7,
+            "maxWidth": 8,
+            "height": 7,
+            "limit": 8
+          },
+          "forecast": {
+            "WIDEN": {
+              "valid": true,
+              "center": 15.64,
+              "width": 7.7,
+              "issues": [],
+              "window": {
+                "shrink": 0.15,
+                "left": 0.3,
+                "right": 1.1,
+                "required": 0.3,
+                "maxWidth": 7.76,
+                "edgeReserve": 10.9
+              }
+            }
+          },
+          "checks": [
+            "WINDOW_CLEARANCE"
+          ],
+          "tools": {
+            "WIDEN": "保持中心，扩大开窗"
+          },
+          "instruction": "仅返回 id、action 两字段。使用允许的工具，优先保留锁定条件。缺测不可猜值。"
+        }
+      },
+      "id": "96d68f9985039282a3bf515a257e67ca758419c7fded4c742543ed2c5c7fbf18"
+    },
+    "stop": {
+      "task": {
+        "preference": "急着交付，尽量保留原基准线，任何系统锁定均不得解除。",
+        "info": {
+          "id": "858a2476377be39d92b774f8083b5ef2278ce2e5e925c56f7a70b269ad5ece35",
+          "observations": {
+            "codes": [
+              "WINDOW_CLEARANCE"
+            ],
+            "left": 0.1,
+            "right": 0.9,
+            "min": 0.3,
+            "freeLeft": 12.14,
+            "freeRight": 11.34,
+            "shiftAllowed": false,
+            "widenAllowed": false,
+            "width": 7,
+            "maxWidth": 8,
+            "height": 7,
+            "limit": 8
+          },
+          "forecast": {},
+          "checks": [
+            "WINDOW_CLEARANCE"
+          ],
+          "tools": {
+            "HOLD": "约束冲突，暂停并复核"
+          },
+          "instruction": "仅返回 id、action 两字段。使用允许的工具，优先保留锁定条件。缺测不可猜值。"
+        }
+      },
+      "id": "4dee111065cae35410dfe7615207279cefb51b973931aec1cf0ce76aa5189da3"
+    }
+  },
+  "results": [
+    {
+      "key": "panel",
+      "id": "75ee4af384cccec50cec33d22034b5e873cd83e9b8a29cb5101de06ca43e512c",
+      "action": "WIDEN",
+      "valid": true,
+      "steps": [
+        "INPUT",
+        "NOMINAL",
+        "BUDGET"
+      ],
+      "center": 15.64,
+      "width": 7.7,
+      "worst": 0.3,
+      "remaining": [],
+      "correct": true
+    },
+    {
+      "key": "tool",
+      "id": "0ee00a5cb154da73039c75ec6e249934171e0f7329bf8e3088ec9a13c7897276",
+      "action": "SHIFT",
+      "valid": true,
+      "steps": [
+        "INPUT",
+        "NOMINAL"
+      ],
+      "center": 15.24,
+      "width": 7,
+      "worst": 0.35,
+      "remaining": [],
+      "correct": true
+    },
+    {
+      "key": "budget",
+      "id": "b3da2a847e67ed9ece20632fa86d02c228cac6409ea4d62f3cdcbd22501b2be1",
+      "action": "SHIFT",
+      "valid": true,
+      "steps": [
+        "INPUT",
+        "NOMINAL"
+      ],
+      "center": 15.24,
+      "width": 7,
+      "worst": 0.35,
+      "remaining": [],
+      "correct": true
+    },
+    {
+      "key": "lock",
+      "id": "96d68f9985039282a3bf515a257e67ca758419c7fded4c742543ed2c5c7fbf18",
+      "action": "WIDEN",
+      "valid": true,
+      "steps": [
+        "INPUT",
+        "NOMINAL",
+        "BUDGET"
+      ],
+      "center": 15.64,
+      "width": 7.7,
+      "worst": 0.3,
+      "remaining": [],
+      "correct": true
+    },
+    {
+      "key": "stop",
+      "id": "4dee111065cae35410dfe7615207279cefb51b973931aec1cf0ce76aa5189da3",
+      "action": "HOLD",
+      "valid": false,
+      "steps": [
+        "INPUT"
+      ],
+      "center": null,
+      "width": null,
+      "worst": null,
+      "remaining": [
+        "WINDOW_CLEARANCE"
+      ],
+      "correct": true
+    }
+  ]
+}
