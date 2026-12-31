@@ -6,7 +6,7 @@
 
 硬件工程师拿到 PCB，结构工程师给出壳体约束。这个 Agent 从专业版工程中读取真实焊盘和安装孔，找出不匹配的地方，再按允许修改的尺寸选择工具。每次修改只写新的约束副本，重新读取原板，用最坏公差再次验收。
 
-[下载离线实验页](https://raw.githubusercontent.com/BUG423/board-case-review/main/workshop.html) · [演示视频](walkthrough.mp4) · [三组模型实测](evidence/README.md) · [嘉立创原生样板](native/Coupon) · [评审记录](REVIEW.md)
+[下载离线实验页](https://raw.githubusercontent.com/BUG423/board-case-review/main/workshop.html) · [演示视频 · 2:08](https://raw.githubusercontent.com/BUG423/board-case-review/main/walkthrough.mp4) · [分章与字幕](VIDEO.md) · [三组模型实测](evidence/README.md) · [嘉立创原生样板](native/Coupon) · [评审记录](REVIEW.md)
 
 ![三次开窗与单侧余量](overview.svg)
 
@@ -32,6 +32,8 @@ node preference.js replay evidence/preferences.json
 双击 [open-board.html](open-board.html)，拖入专业版工程副本中的单个 .epcb2。页面在本地解析，选择位号后可查看几何、警告和待填约束。先用 native/Coupon/pcb/Coupon.epcb2 与 cases/widen.json 试一遍，预期左右余量 0.10 / 0.90 mm。实测高度填零会标为未知。页面不代填实物尺寸，也不上传文件。[输入规格、浏览器要求和限制](intake.md)
 
 有同版原理图时，用 `node symbols.js 单页.esch2 板.epcb2` 从页面实例追溯器件引脚，与封装实体焊盘逐号比对。可先执行 `node --test symbols.test.js` 复现 15 种合成情形，包括网络表仍有脚号、实体盘已丢失。仅支持单页，不能据此自动补焊盘。[身份、引脚来源和边界](symbols.md)
+
+单独核对自绘钢网可运行 `node paste.js 板.epcb2`。仅检查独立绘制的锡膏层与同面实体焊盘。孤立开口、偏心重叠、形状不支持分别记录。需要继续查看 Gerber 和器件图纸，工具不自动补盘。[钢网检查边界](paste.md)
 
 ## 从原生工程复现两轮修订
 
@@ -107,7 +109,7 @@ node delta.js input/old.epcb2 input/new.epcb2
 
 #嘉立创EDA AI生态热身赛
 
-[92 秒的演示](walkthrough.mp4)以真实命令记录剪辑，展示嘉立创原生重开、错误动作拦截、本地 Qwen 选择工具、最坏公差复算及未决项。等待时间已缩短，画面为终端输出排版，非桌面录屏。[九次命令的输出和耗时](evidence/walkthrough.json)可核对。视频中父目录的 qwen-checked.gguf 是同一权重的本地文件名。旧版 demo.mp4 为初期回放。
+[2 分 08 秒的演示](walkthrough.mp4)以真实命令记录和板图投影剪辑，展示嘉立创原生重开、错误动作拦截、本地 Qwen 选择工具、最坏公差复算及未决项。等待时间已缩短，画面为命令输出排版与几何重绘，无实物试装。[完整简介及章节](VIDEO.md) · [中文字幕](walkthrough.zh-CN.vtt) · [五项偏好实测](evidence/preferences.json)。[九次命令的输出和耗时](evidence/walkthrough.json)可核对。视频中父目录的 qwen-checked.gguf 是同一权重的本地文件名。旧版 demo.mp4 为初期回放。
 
 欢迎提交脱敏的最小反例，写明工具版本、输入、命令、预期和实际输出。请勿附带商业工程、账号资料或密钥。
 
