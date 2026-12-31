@@ -1,0 +1,4 @@
+*.epcb2 text eol=lf
+*.eprj3 text eol=lf
+*.mp4 binary
+*.bundle binary

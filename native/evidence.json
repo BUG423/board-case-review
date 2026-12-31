@@ -1,0 +1,110 @@
+{
+  "validation": {
+    "error": 0,
+    "warning": 0,
+    "info": 1,
+    "byCode": {
+      "REF_UNVERIFIABLE": 1
+    }
+  },
+  "runs": [
+    {
+      "editor": "4.1.148",
+      "components": 1,
+      "placements": [
+        [
+          "J1",
+          600,
+          -400,
+          1,
+          0
+        ]
+      ],
+      "pads": [
+        [
+          "1",
+          "PROBE_A",
+          550,
+          -400
+        ],
+        [
+          "2",
+          "PROBE_B",
+          650,
+          -400
+        ]
+      ],
+      "holes": [
+        [
+          "CIRCLE",
+          150,
+          -150,
+          60
+        ],
+        [
+          "CIRCLE",
+          1050,
+          -650,
+          60
+        ]
+      ],
+      "multilayerFills": 2,
+      "outlinePolylines": 1,
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798751977045
+      }
+    },
+    {
+      "editor": "4.1.148",
+      "components": 1,
+      "placements": [
+        [
+          "J1",
+          600,
+          -400,
+          1,
+          0
+        ]
+      ],
+      "pads": [
+        [
+          "1",
+          "PROBE_A",
+          550,
+          -400
+        ],
+        [
+          "2",
+          "PROBE_B",
+          650,
+          -400
+        ]
+      ],
+      "holes": [
+        [
+          "CIRCLE",
+          150,
+          -150,
+          60
+        ],
+        [
+          "CIRCLE",
+          1050,
+          -650,
+          60
+        ]
+      ],
+      "multilayerFills": 2,
+      "outlinePolylines": 1,
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798751990977
+      }
+    }
+  ]
+}

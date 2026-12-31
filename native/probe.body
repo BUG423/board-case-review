@@ -1,0 +1,31 @@
+// Passed to "lceda-pro invoke --code-file" as the body of an async function.
+// This file is intentionally scoped to the synthetic Coupon project.
+if (!eda.sys_Environment.isOfflineMode()) throw Error('Expected an offline session')
+const id = 'ce011000000000000000000000000001'
+if (!await eda.dmt_Project.waitForReady(undefined, 30000)) return {pending:'project'}
+const tab = await eda.dmt_EditorControl.openDocument(id)
+if (!tab || !await eda.dmt_EditorControl.waitForDocumentReady(tab, 30000)) {
+  return {pending:'document'}
+}
+if ((await eda.dmt_SelectControl.getCurrentDocumentInfo())?.uuid !== id) throw Error('Wrong document')
+const ids = await eda.pcb_PrimitiveComponent.getAllPrimitiveId()
+const pads = []
+const placements = (await eda.pcb_PrimitiveComponent.getAll()).map(c => [
+  c.getState_Designator(), c.getState_X(), c.getState_Y(), c.getState_Layer(), c.getState_Rotation()
+])
+for (const parent of ids) {
+  for (const pad of await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(parent)) {
+    pads.push([pad.getState_PadNumber(), pad.getState_Net(), pad.getState_X(), pad.getState_Y()])
+  }
+}
+const fills = (await eda.pcb_PrimitiveFill.getAll(12)).map(f => f.getState_ComplexPolygon().getSource())
+const frames = await eda.pcb_PrimitivePolyline.getAllPrimitiveId(undefined, 11)
+const {state, totalCount, failedItems, checkedAt} = await eda.pcb_Drc.checkDetailed()
+return {
+  editor:eda.sys_Environment.getEditorCurrentVersion(), components:ids.length,
+  placements, pads:pads.sort(), holes:fills.sort((a,b)=>a[1]-b[1]), multilayerFills:fills.length, outlinePolylines:frames.length,
+  drc:{state,totalCount,failedItems,checkedAt}
+}
+
+
+
