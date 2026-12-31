@@ -16,6 +16,10 @@
 
 下载仓库 ZIP 并解压，双击 workshop.html 即可离线体验。选“移动窗口”，点击平移，观察左右余量从 0.10 / 0.90 变成 0.50 / 0.50 mm。试试锁定宽度和中心，或勾选高度未测。可回退、导出报告和证据。页面只演示**名义尺寸**，不调用模型。要检查加工偏差，继续下面的命令。
 
+## 用自己的工程试一下
+
+双击 [open-board.html](open-board.html)，拖入专业版工程副本中的单个 .epcb2。页面在本地解析，选择位号后可查看几何、警告和待填约束。先用 native/Coupon/pcb/Coupon.epcb2 与 cases/widen.json 试一遍，预期左右余量 0.10 / 0.90 mm。实测高度填零会标为未知。页面不代填实物尺寸，也不上传文件。[输入规格、浏览器要求和限制](intake.md)
+
 ## 从原生工程复现两轮修订
 
 安装 Node.js 22 或更新版本，在仓库根目录打开终端。纯几何计算和记录复查无需安装依赖。输出路径必须尚不存在。首次运行推荐下面四条命令。
@@ -64,6 +68,10 @@ node pilot.js replay check-openai.json evidence/openai.json
 |正常对照|node bench.js cases/control.json|KEEP，退出 0|
 |公差复核|node tolerance.js cases/control.json cases/tolerance.json|两侧最坏值均为 0.35 mm|
 |试装量规几何|node tooling.js out-gauge|生成 A/B 量规、STL、纸样和尺寸记录，无实物试验|
+
+## 从 STL 反查开窗尺寸
+
+运行 node slice.js out-gauge/A-before.stl --coupon A 和 node slice.js out-gauge/B-shift.stl --coupon B。独立读取导出后的三角网格，A 应报左侧间隙不足，B 应报告 0.50 / 0.50 mm。也可给外来 STL 指定截线。只检查指定的截面，不保证所有壁厚或可打印性。见 [量规生成](tooling.md) 和 [截线检测](slice.md)。
 
 ## 换成自己的板
 

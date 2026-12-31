@@ -57,3 +57,17 @@ test('有未覆盖项不得改动窗口或宣称通过',()=>{
  assert.deepEqual(r.candidates,{MEASURE:{}})
  assert(r.issues.some(i=>i.level==='unknown'))
 })
+test('实体高度填零不能消除未测项',()=>{
+ for(const limit of [0,8]){
+  const r=run(sample,{...fixture('control'),height:0,limit})
+  assert(r.issues.some(i=>i.code==='HEIGHT_UNKNOWN'))
+ }
+})
+test('多层镀通标记但未给钻孔，留给工程师复核',()=>{
+ const s=require('node:fs').readFileSync(sample,'utf8')
+ const changed=s.replace('"hole":{"holeType":"ROUND","width":40,"height":40}','"hole":null')
+ assert.notEqual(changed,s)
+ const b=read.parse(changed)
+ assert(b.warnings.some(x=>x.includes('钻孔')))
+ assert(analyze(b,fixture('control')).issues.some(i=>i.code==='SCOPE_UNKNOWN'))
+})

@@ -21,6 +21,7 @@ function inspectPad(v,ref,warn) {
   check(hole===null || (hole && valid(hole.width) && valid(hole.height) &&
     hole.height>=0 && (hole.holeType==='ROUND' ? hole.width===hole.height :
       hole.holeType==='SLOT' && hole.width>=hole.height && hole.height>0)),prefix+' 孔径参数无效')
+  if(layerId===12 && v.plated===true && !hole?.width)warn(prefix+' 多层镀通标记无有效钻孔，需核实定义')
   check([v.padOffsetX,v.padOffsetY,v.padAngle].every(valid),prefix+' 偏移或角度无效')
   if(pad.padType==='POLYGON') {
     check(Array.isArray(pad.path) && pad.path.length>=6,prefix+' 多边形路径无效')

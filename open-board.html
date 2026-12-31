@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mPB0TR1W9HfXrjSFbHDHiOCq2nG6gLNdUyll6fVb4yE='; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>读取自己的 PCB · 板壳协同检查</title>
+<style>
+*{box-sizing:border-box}
+body{background:#edf2f5;color:#18334a;margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:24px}
+header,section{padding:22px;border-radius:16px;margin-bottom:16px;background:white;border:1px solid #d6e0e4}
+header{background:#102e4a;color:white}
+header b{color:#79e2bc;letter-spacing:.13em;font-size:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px);margin:6px 0}h2{font-size:18px}p{margin-top:6px}
+small,.muted{font-size:13px;color:#486077}
+label,summary{display:block;font-weight:600;margin:10px 0 4px}summary{cursor:pointer;display:list-item}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid #bcced6;padding:8px 10px;border-radius:9px;background:white;max-width:100%}
+input,select{width:100%}
+input[type=file]{border:2px dashed #89acb4;padding:12px;background:#f1faf9}
+input::file-selector-button{font:inherit;color:white;background:#006757;border:none;padding:9px 13px;border-radius:7px;cursor:pointer;margin-right:10px}
+button{cursor:pointer}button.primary{background:#006757;color:white;width:100%;margin-top:12px}
+button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #137668;outline-offset:3px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+#chart{display:block;width:100%;background:radial-gradient(#d2e1e7 1px,transparent 1px) 0 0/16px 16px;border:1px solid #dce6ea;border-radius:8px;margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;font-weight:600}.legend span:first-child{color:#a82f0d}.legend span:nth-child(2){color:#134f99}.legend span:nth-child(3){color:#17644c}.legend span:last-child{color:#7d49b7}
+#location{font-size:17px;font-weight:700}#total{margin:0 0 10px;font-weight:bold}
+#notes,#result,#padList,#holes{white-space:pre-wrap;max-height:240px;overflow:auto;unicode-bidi:plaintext}
+#notes,#result:not(:empty){padding:12px;border:1px solid #d5e0e7;border-radius:8px;margin-top:10px;background:#f8fafb}
+.error{color:#9f3619}.good{color:#006455}
+@media(max-width:720px){main{padding:12px}header,section{padding:15px;margin-bottom:10px}.split{display:block}}
+</style></head>
+<body><main>
+<header><b>BOARD / CASE　·　离线读取</b><h1>从自己的 PCB 开始</h1>
+<p>选择一个器件，核对板上位置，导出待补齐的结构约束。文件只在这张页面中处理，原板保持只读。</p></header>
+<noscript>请先启用 JavaScript，或改用本地命令行工具。</noscript>
+<section>
+<div class="row"><h2>01　读取专业版单板</h2><button id="clear">清除本页输入</button></div>
+<label for="board">将 .epcb2 拖入页面，或选择本地文件</label>
+<input type="file" accept=".epcb2" id="board" autocomplete="off">
+<p class="muted">使用专业版工程目录 pcb 下的单个 .epcb2 文件，最大 8 MiB。工程入口 .eprj3 和压缩包不能直接读取。</p>
+<p role="status" id="status"></p></section>
+<div id="loaded" hidden>
+<p id="total"></p>
+<div class="split">
+<section><h2>02　选择位号</h2>
+<label for="search">查找器件</label>
+<input id="search" placeholder="输入位号，支持部分匹配" autocomplete="off">
+<label for="parts">当前器件</label><select id="parts"></select>
+<p id="location"></p><p id="pins"></p>
+<details><summary>焊盘中心　X、Y</summary><p id="padList"></p></details>
+<details><summary>板级圆孔　X、Y、半径</summary><p id="holes"></p></details>
+<p class="muted">每张明细表最多展示 100 条。编号来自封装，需独立核对符号引脚。</p>
+<button class="primary" id="template">下载空白约束模板</button><p id="help"></p></section>
+<section><h2>03　顶视定位图</h2>
+<svg viewBox="0 0 560 344" role="img" aria-label="位号原点、焊盘中心、圆孔与板框包络" id="chart"></svg>
+<div class="legend"><span>＋ 所选原点</span><span>● 焊盘中心</span><span>○ 板孔</span><span>○ 封装孔</span></div>
+<p id="caption"></p><p id="origin"></p>
+<p class="muted">PCB 绝对坐标，单位 mm，X 向右、Y 向下。灰绿点为各器件原点。矩形包络不显示圆角，点的大小不表示焊盘或器件尺寸。</p>
+</section></div>
+<section><h2>04　全板提醒</h2>
+<p id="notes"></p><p class="muted">最多显示前 100 条。读取器的几何初筛不能取代原生 DRC。</p></section>
+<section><h2>05　加载独立约束，复核所选顶层器件</h2>
+<p>按器件图纸和实测填写 constraints.json，单位 mm。不要用 PCB 焊盘编号代填符号引脚，或用板孔位置代填支柱。</p>
+<details><summary>应填写哪些字段？</summary>
+<p>pins 为符号引脚字符串数组。posts 为壳体支柱目标轴列表，每项是 [X, Y, 对应孔的设计半径]。tol 与 radiusTol 分别是轴位、半径容差。</p>
+<p>height 与 limit 是器件高度和壳内限高。body 是以器件原点为中心的局部矩形长宽数组。axis 填 x 或 y，center、width、margin、maxWidth 分别是窗口中心、宽度、最小单侧余量、最大宽度。</p>
+<p>allowShift 与 allowWiden 为布尔值，默认 false，表示锁定中心和宽度。本页只做名义预检，不执行修订。</p></details>
+<label for="config">拖入或选择 .json 文件，最大 128 KiB</label>
+<input id="config" type="file" accept=".json" autocomplete="off">
+<p role="status" id="result"></p></section>
+</div>
+<p class="muted">预览不上传文件、不调用模型、不写浏览器持久存储。约束和实测值由你独立提供。导出模板包含所选位号，分享前请核对。</p>
+</main><script>'use strict';
+(function start(source,template){
+  const el=id=>document.getElementById(id)
+  const text=(id,v)=>{el(id).textContent=v}
+  const plain=x=>String(x).replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'�')
+  const num=x=>Number.isFinite(x)?String(+x.toFixed(8)):'—'
+  const xy=p=>'('+num(p.x)+', '+num(p.y)+')'
+  let board=null,worker=null,active=null,serial=0,timer
+  function reset(){
+    clearTimeout(timer)
+    serial++
+    worker?.terminate()
+    board=active=worker=null
+    for(const k of ['board','config','search'])el(k).value=''
+    for(const k of ['parts','chart','notes','result','location','pins','holes','total','help','caption','padList','origin'])el(k).replaceChildren()
+    el('loaded').hidden=true
+    el('template').disabled=true
+    el('config').disabled=true
+    text('status','等待本地 PCB 文件。')
+  }
+  function message(v,bad=false){
+    text('status',plain(v))
+    el('status').className=bad?'error':''
+  }
+  function result(v='',state=''){
+    text('result',v.split('\n').map(plain).join('\n').trimEnd())
+    el('result').className=state
+  }
+  function ready(){
+    const ref=active?.ref
+    if(ref===undefined)throw Error('请先选择位号。')
+    return template(ref)
+  }
+  function preview(){
+    const target=el('chart')
+    target.replaceChildren()
+    const pads=board.padCenters.filter(p=>p.ref===active.ref)
+    const frame=board.rect
+    let x0=active.x,x1=active.x,y0=active.y,y1=active.y
+    function add(x,y,r=0){
+      x0=Math.min(x0,x-r);x1=Math.max(x1,x+r)
+      y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)
+    }
+    if(frame){add(frame[0],frame[1]);add(frame[0]+frame[2],frame[1]+frame[3])}
+    for(const p of [...board.parts,...pads])add(p.x,p.y)
+    for(const h of board.holes)add(...h)
+    for(const item of board.footprintHoles)add(...item.hole)
+    const scale=Math.min(516/Math.max(1,x1-x0),298/Math.max(1,y1-y0))
+    const X=x=>280+(x-(x0+x1)/2)*scale,Y=y=>172+(y-(y0+y1)/2)*scale
+    function shape(tag,attrs){
+      const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+      for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+      target.append(node)
+    }
+    if(frame)shape('rect',{x:X(frame[0]),y:Y(frame[1]),width:frame[2]*scale,height:frame[3]*scale,
+      fill:'#e4f5ed',stroke:'#247861','stroke-width':1.6})
+    for(const p of board.parts)shape('circle',{cx:X(p.x),cy:Y(p.y),r:2.3,fill:'#729d98'})
+    function bore([x,y,r],color){
+      shape('circle',{cx:X(x),cy:Y(y),r:r*scale,fill:'none',stroke:color,'stroke-width':1.7})
+    }
+    for(const h of board.holes)bore(h,'#17644c')
+    for(const h of board.footprintHoles.slice(0,2000))bore(h.hole,'#7d49b7')
+    for(const p of pads.slice(0,1500))shape('circle',{cx:X(p.x),cy:Y(p.y),r:3.5,fill:'#134f99'})
+    shape('path',{d:'M-10 0H10M0 -10V10',transform:'translate('+X(active.x)+' '+Y(active.y)+')',stroke:'#b93611','stroke-width':3})
+    text('caption',(frame?'板框包络 '+num(frame[2])+' × '+num(frame[3])+' mm':'板框未识别，仅按坐标定位')+
+      '。当前位号可投影焊盘中心 '+pads.length+' 个。'+
+      (pads.length>1500||board.footprintHoles.length>2000?'图中仅展示前 1500 个所选焊盘和前 2000 个封装孔。':''))
+    text('padList',pads.slice(0,100).map(p=>plain(p.num)+'  '+xy(p)).join('\n')||'没有可用焊盘坐标。')
+  }
+  function select(){
+    serial++
+    clearTimeout(timer)
+    result()
+    active=el('parts').value===''?null:board.parts[Number(el('parts').value)]
+    el('template').disabled=el('config').disabled=true
+    for(const k of ['location','pins','padList','chart','caption','help'])el(k).replaceChildren()
+    if(!active){text('help','没有匹配位号，请调整搜索条件。');return}
+    const p=active
+    text('location',plain(p.ref)+'　'+(p.layer===1?'顶层':'底层')+'　'+num(p.angle)+'°　'+xy(p)+' mm')
+    text('pins','实体焊盘编号　'+(p.pads.map(plain).join('、')||'未找到'))
+    preview()
+    try{
+      ready()
+      el('template').disabled=false
+      el('config').disabled=p.layer!==1
+      text('help',p.layer===1?'模板仅预填位号，两个修改开关默认锁定。补完必填项后可加载 JSON。':'底层器件可查看与导出空模板。本页不执行底层板壳预检。')
+    }catch(e){text('help',plain(e.message))}
+  }
+  function search(){
+    if(!board)return
+    const typed=el('search').value.trim(),term=typed.toLowerCase()
+    const box=el('parts')
+    box.replaceChildren()
+    let first='',exact=''
+    board.parts.forEach((p,i)=>{
+      if(!p.ref.toLowerCase().includes(term))return
+      const option=document.createElement('option')
+      option.value=String(i)
+      option.textContent=plain(p.ref)+' · '+(p.layer===1?'顶层':'底层')
+      if(first==='')first=option.value
+      if(p.ref===typed||!exact&&p.ref.toLowerCase()===term)exact=option.value
+      box.append(option)
+    })
+    box.value=exact||first
+    select()
+  }
+  function display(b){
+    board=b
+    el('loaded').hidden=false
+    text('total',b.parts.length+' 个器件　'+b.holes.length+' 个板级圆孔　'+b.footprintHoles.length+' 个封装孔')
+    text('origin',b.displayOrigin?'标尺原点位于绝对坐标 ('+b.displayOrigin.map(num).join(', ')+') mm。':'标尺原点未知。')
+    text('holes',b.holes.slice(0,100).map(([x,y,r])=>'('+[x,y,r].map(num).join(', ')+')').join('\n')||'未识别板级圆孔。')
+    text('notes',b.warnings.length?'全板 '+b.warnings.length+' 条提醒。\n'+b.warnings.slice(0,100).map(plain).join('\n'):'读取器未给出提醒。尚未验证装配。')
+    el('notes').className=b.warnings.length?'error':''
+    message('本地解析完成。可搜索位号并下载约束模板。')
+    search()
+  }
+  function answer({data:{id,kind,error,result:data}}){
+    if(id!==serial)return
+    clearTimeout(timer)
+    if(error){
+      if(kind==='board'){reset();message(error,true)}
+      else result(error,'error')
+    }else if(kind==='board')display(data)
+    else if(active&&active.ref===data.ref){
+      const g=data.gap,warning=data.issues.length
+      const gap=g?'轴向两侧余量 '+num(g.left)+' / '+num(g.right)+' mm。':'开窗余量未知。'
+      result((warning?'待复核 '+warning+' 项。':'当前名义约束通过，仍需核对公差及试装。')+gap+'\n'+
+        data.issues.slice(0,100).map(i=>i.code+'　'+i.message).join('\n'),warning?'error':'good')
+    }
+  }
+  async function receive(files,kind){
+    if(kind==='board')reset()
+    else result('正在读取约束。')
+    const id=++serial
+    clearTimeout(timer)
+    try{
+      if(!files||files.length!==1)throw Error('请一次选择一个文件。')
+      const file=files[0],isBoard=kind==='board'
+      if(!file.name.toLowerCase().endsWith(isBoard?'.epcb2':'.json'))throw Error(isBoard?'请选择单板 .epcb2。':'请选择独立的 .json 约束。')
+      if(!file.size||file.size>(isBoard?8388608:131072))throw Error('文件为空或超限。PCB 上限 8 MiB，约束上限 128 KiB。')
+      if(!isBoard&&(!worker||active?.layer!==1))throw Error('请先选择顶层器件。')
+      if(isBoard){
+        message('正在本地解析…')
+        const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+        try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+        worker.onmessage=answer
+        const local=worker
+        worker.onerror=()=>{if(local===worker){reset();message('本地解析器不可用，请检查浏览器的 Worker 支持。',true)}}
+      }
+      const bytes=await file.arrayBuffer()
+      if(id!==serial)return
+      timer=setTimeout(()=>{if(id===serial){reset();message('解析超时，已释放本次输入。',true)}},15000)
+      worker.postMessage({id,kind,bytes,ref:active?.ref},[bytes])
+    }catch(e){
+      if(id!==serial)return
+      if(kind==='board'){reset();message(e.message,true)}
+      else result(e.message,'error')
+    }
+  }
+  el('template').addEventListener('click',()=>{
+    try{
+      const url=URL.createObjectURL(new Blob([JSON.stringify(ready(),null,2)+'\n'],{type:'application/json'}))
+      const a=document.createElement('a')
+      a.href=url
+      a.download='constraints.json'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(url),10000)
+    }catch(e){text('help',plain(e.message))}
+  })
+  for(const key of ['board','config'])el(key).addEventListener('change',()=>{
+    const files=Array.from(el(key).files)
+    el(key).value=''
+    receive(files,key)
+  })
+  document.addEventListener('dragover',e=>e.preventDefault())
+  document.addEventListener('drop',e=>{
+    e.preventDefault()
+    const files=Array.from(e.dataTransfer.files)
+    const isConfig=files.length===1&&/\.json$/i.test(files[0].name)
+    if(isConfig&&!board){message('请先拖入 .epcb2 文件。',true);return}
+    receive(files,isConfig?'config':'board')
+  })
+  el('clear').addEventListener('click',()=>{reset();message('已清除本页输入。')})
+  el('search').addEventListener('input',search)
+  el('parts').addEventListener('change',select)
+  reset()
+})("'use strict';\nconst lib=Object.create(null),require=name=>lib[name];\nlib['../strict']=(()=>{const module={exports:{}};\n'use strict'\n// First validate JSON syntax. Then compare decoded member names inside each\n// object. JSON.parse alone silently accepts a second value for an existing key.\nfunction parse(text){\n const s=text.replace(/^\\uFEFF/,'')\n const result=JSON.parse(s,(_k,v)=>{\n  if(typeof v==='number'&&!Number.isFinite(v))throw Error('JSON 数值超出有限范围')\n  return v\n })\n const scopes=[]\n for(const token of s.matchAll(/\"(?:[^\"\\\\]|\\\\.)*\"\\s*:|\"(?:[^\"\\\\]|\\\\.)*\"|[{}]/g)){\n  const v=token[0]\n  if(v==='{')scopes.push(new Set())\n  else if(v==='}')scopes.pop()\n  else if(v.endsWith(':')){\n   const name=JSON.parse(v.slice(0,-1))\n   const fields=scopes.at(-1)\n   if(fields.has(name))throw Error('JSON 对象存在同名字段')\n   fields.add(name)\n  }\n }\n return result\n}\nmodule.exports=parse\n\nreturn module.exports})();\nlib['./native']=(()=>{const module={exports:{}};\nconst strict = require('../strict')\nconst check = (ok, reason) => { if(!ok) throw new Error(reason) }\nconst label = s => typeof s === 'string' && s.trim().length > 0 && s.trim() === s\nconst valid = x => Number.isFinite(x) && Math.abs(x) \u003c= 1e12\nconst mm = mil => Number((mil * 0.0254).toFixed(8))\nconst xy = (x,y) => [mm(x),mm(-y)]\nconst hasHole = v => v.layerId === 12 && v.fillStyle === 'SOLID'\nconst ring = v => v.path?.length === 1 && v.path[0]?.[0] === 'CIRCLE'\nconst positive = x => valid(x) && x>0\nconst width = v => valid(v.width) && v.width>=0\n\n// Returns an inscribed disk radius in mm. For non-circular shapes, intersection\n// of those disks proves overlap, but disjoint disks do not prove clearance.\nfunction inspectPad(v,ref,warn) {\n  const {num,layerId,defaultPad:pad,hole} = v\n  const prefix = ref+' 焊盘 '+num\n  check([1,2,12].includes(layerId),prefix+' 层无效')\n  check(pad && typeof pad==='object',prefix+' 缺少默认焊盘')\n  check(hole===null || (hole && valid(hole.width) && valid(hole.height) &&\n    hole.height>=0 && (hole.holeType==='ROUND' ? hole.width===hole.height :\n      hole.holeType==='SLOT' && hole.width>=hole.height && hole.height>0)),prefix+' 孔径参数无效')\n  if(layerId===12 && v.plated===true && !hole?.width)warn(prefix+' 多层镀通标记无有效钻孔，需核实定义')\n  check([v.padOffsetX,v.padOffsetY,v.padAngle].every(valid),prefix+' 偏移或角度无效')\n  if(pad.padType==='POLYGON') {\n    check(Array.isArray(pad.path) && pad.path.length>=6,prefix+' 多边形路径无效')\n    warn('存在多边形焊盘，仅核对中心和编号')\n    return 0\n  }\n  check(['ELLIPSE','RECT','OVAL'].includes(pad.padType) &&\n    positive(pad.width) && positive(pad.height),prefix+' 焊盘尺寸无效')\n  const min = Math.min(pad.width,pad.height), max = Math.max(pad.width,pad.height)\n  if(pad.padType==='RECT') check(valid(pad.radius) && pad.radius>=0 && pad.radius\u003c=min/2,\n    prefix+' 焊盘圆角无效')\n  if(hole && (hole.height>min || hole.width>max)) warn(prefix+' 钻孔超出默认焊盘，应复核钻孔和环宽')\n  if(v.padOffsetX || v.padOffsetY || !Array.isArray(v.specialPad) || v.specialPad.length) {\n    warn('存在偏移或特殊焊盘，仅核对中心和编号')\n    return 0\n  }\n  if(pad.padType!=='ELLIPSE' || min!==max) warn('存在非圆焊盘，交叠仅以其内切圆初筛')\n  return mm(min/2)\n}\nfunction coverage(outlines,parts,holes,pads,warn) {\n  const frame = outlines.length===1 && outlines[0], p = frame?.path\n  let rect = null\n  if(frame && frame.layerId===11 && width(frame) && Array.isArray(p) &&\n      p.length===7 && p[0]==='R' && p[5]===0 && p.slice(1).every(valid) &&\n      p[3]>0 && p[4]>0 && p[6]>=0 && p[6]\u003c=Math.min(p[3],p[4])/2) {\n    rect = [...xy(p[1],p[2]),mm(p[3]),mm(p[4])]\n  } else warn('无有效单一未旋转矩形板框，未提取外接矩形')\n  const disks = holes.map(([x,y,r],i)=>({x,y,r,layer:12,name:'板孔 '+(i+1)})).concat(pads)\n  if(rect) {\n    const [left,top,w,h] = rect, corner = mm(p[6])\n    // Signed distance to a rounded rectangle. Pin origins need not be copper.\n    const outside = (x,y,r) => {\n      const a = Math.abs(x-left-w/2)-w/2+corner\n      const b = Math.abs(y-top-h/2)-h/2+corner\n      return Math.hypot(Math.max(0,a),Math.max(0,b)) + Math.min(0,Math.max(a,b)) - corner + r > 1e-7\n    }\n    for(const {ref,x,y} of parts) if(outside(x,y,0)) warn(ref+' 放置原点在板框外')\n    for(const {x,y,r,name} of disks) if(outside(x,y,r)) warn(name+' 超出板框')\n  }\n  disks.sort((a,b)=>(a.x-a.r)-(b.x-b.r))\n  let comparisons = 0\n  for(let i=0;i\u003cdisks.length;i++) {\n    const a = disks[i]\n    for(let j=i+1;j\u003cdisks.length;j++) {\n      const b = disks[j]\n      if(b.x-b.r > a.x+a.r+1e-7) break\n      if(++comparisons>2000000) {\n        warn('密集图元超出交叠初筛范围')\n        return rect\n      }\n      if(a.layer!==12 && b.layer!==12 && a.layer!==b.layer) continue\n      const d = Math.hypot(a.x-b.x,a.y-b.y)\n      if(d\u003c1e-7 || d+1e-7\u003ca.r+b.r) warn(a.name+' 与 '+b.name+' 交叠，需复核')\n    }\n  }\n  return rect\n}\n\nfunction records(text) {\n  const docs = new Map()\n  let doc\n  let lineNo = 0\n  for (const raw of text.replace(/^\\uFEFF/,'').split(/\\r?\\n/)) {\n    lineNo++\n    const line = raw.trim()\n    if (!line) continue\n    const separator = line.indexOf('||')\n    let header, value\n    try {\n      if(separator \u003c 2) throw Error()\n      header = strict(line.slice(0,separator))\n      value = strict(line.slice(separator+2).replace(/\\|$/,''))\n    } catch {\n      throw Error('第 '+lineNo+' 行记录格式不支持')\n    }\n    check(label(header?.type) && value && typeof value === 'object' && !Array.isArray(value),\n      '第 '+lineNo+' 行缺少记录类型或载荷')\n    const {type,id} = header\n    if (type === 'DOCHEAD') {\n      check(label(value.uuid) && label(value.docType) && !docs.has(value.uuid), '文档标识缺失或重复')\n      doc = {kind:value.docType,items:[]}\n      docs.set(value.uuid,doc)\n    } else {\n      check(doc,'缺少 DOCHEAD')\n      if (doc.kind === 'PCB' || doc.kind === 'FOOTPRINT') doc.items.push({type,id,v:value})\n    }\n  }\n  return docs\n}\nfunction datum(doc) {\n  const canvases = doc.items.filter(x=>x.type === 'CANVAS')\n  if (canvases.length !== 1) return null\n  const {originX,originY}=canvases[0].v\n  return [originX,originY].every(valid) ? [originX,originY] : null\n}\nfunction parse(text) {\n  if(text instanceof Uint8Array) text = new TextDecoder('utf-8',{fatal:true}).decode(text)\n  const docs = records(text)\n  const boards = [...docs.values()].filter(d=>d.kind === 'PCB')\n  check(boards.length===1,'必须恰有一个 PCB 文档')\n  const board = boards[0]\n  const warnings = [], holes = [], footprintHoles = [], padCenters = [], outlines = []\n  const padDisks = [], netNames = new Set(), mappings = new Set(), notices = new Set()\n  const warn = message => notices.add(message)\n  const components = new Map(), attrs = new Map(), links = new Map(), refs = new Set()\n  const origin = datum(board)\n  if(!origin) warnings.push('画布原点缺失或重复，无法换算标尺读数')\n  const usedIds = new Set()\n  for(const {type,id,v} of board.items) {\n    if(['COMPONENT','FILL','POLY','ATTR','PAD_NET'].includes(type)){\n      check(label(id) && !usedIds.has(id),'图元标识缺失或重复')\n      usedIds.add(id)\n    }\n    if(type === 'COMPONENT') {\n      check([v.x,v.y,v.angle].every(valid) && [1,2].includes(v.layerId),'器件坐标、角度或层无效')\n      components.set(id,v)\n    }\n    if(type==='NET') {\n      let name = id\n      if(typeof id==='string' && id.trimStart().startsWith('[')) {\n        const key = strict(id)\n        check(Array.isArray(key) && key.length===2 && key[0]==='NET','NET 标识错误')\n        name = key[1]\n      }\n      // Some editor exports include a separate [\"NET\",\"\"] for unassigned pads.\n      check((name==='' || label(name)) && !netNames.has(name),'网络配置标识无效或重复')\n      netNames.add(name)\n    }\n    if(type === 'ATTR' && ['Designator','Footprint'].includes(v.key)) {\n      if(!attrs.has(v.parentId)) attrs.set(v.parentId,new Map())\n      const fields = attrs.get(v.parentId)\n      check(!fields.has(v.key) && label(v.value),'位号或封装属性重复或为空')\n      fields.set(v.key,v.value)\n    }\n    if(type === 'PAD_NET') {\n      let fields\n      try {fields = strict(id)} catch {throw Error('PAD_NET 标识错误')}\n      check(Array.isArray(fields) && fields.length===4 && fields[0]==='PAD_NET' &&\n        fields.every(x=>typeof x==='string') && label(fields[1]) && typeof v.padNet==='string',\n        'PAD_NET 格式不支持')\n      const [,parent,num,local] = fields\n      const key = JSON.stringify(fields)\n      check(!mappings.has(key),'PAD_NET 重复映射')\n      mappings.add(key)\n      if(!links.has(parent)) links.set(parent,[])\n      links.get(parent).push({num,local,net:v.padNet})\n    }\n    if(type === 'POLY' && v.polyType === 'BOARD_OUTLINE') outlines.push(v)\n    if(type === 'FILL' && v.layerId===12) {\n      check(width(v),'安装孔线宽无效')\n      if(!hasHole(v) || !ring(v)) {warnings.push('板内非标准圆孔或槽未计入 holes');continue}\n      const [,x,y,r] = v.path[0]\n      check(v.path[0].length===4 && [x,y,r].every(valid) && r>0,'安装孔参数无效')\n      holes.push([...xy(x,y),mm(r)])\n    }\n    if(type === 'PAD') warnings.push('游离焊盘未归属到器件')\n  }\n  for(const parent of [...attrs.keys(),...links.keys()]) {\n    check(components.has(parent),'位号、封装或网络指向未知器件')\n  }\n  const parts = []\n  for(const [id,c] of components) {\n    const fields = attrs.get(id)\n    const ref = fields?.get('Designator')\n    check(label(ref) && !refs.has(ref),'器件位号缺失或重复')\n    refs.add(ref)\n    const footprint = docs.get(fields.get('Footprint'))\n    check(footprint?.kind === 'FOOTPRINT',ref+' 缺少实际封装文档')\n    const localPads = new Map()\n    const base = datum(footprint)\n    function project(u,v) {\n      const dx = u-base[0], dy = (v-base[1])*(c.layerId===2 ? -1 : 1)\n      const t = c.angle*Math.PI/180\n      return xy(c.x + dx*Math.cos(t) - dy*Math.sin(t), c.y + dx*Math.sin(t) + dy*Math.cos(t))\n    }\n    if(!base) warnings.push(ref+' 封装原点缺失或重复，局部坐标未投影')\n    for (const item of footprint.items) {\n      if (item.type === 'PAD') {\n        check(label(item.id) && !localPads.has(item.id) && typeof item.v.num==='string',\n          ref+' 局部焊盘标识重复、缺失或无编号字段')\n        if(!label(item.v.num)) warnings.push(ref+' 存在未编号焊盘')\n        const {centerX,centerY,num} = item.v\n        check([centerX,centerY].every(valid),ref+' 焊盘中心无效')\n        const r = inspectPad(item.v,ref,warn)\n        if(base) {\n          const [x,y] = project(centerX,centerY)\n          padCenters.push({ref,num,x,y})\n          const native = item.v.layerId\n          const layer = c.layerId===2 && native!==12 ? 3-native : native\n          padDisks.push({x,y,r,layer,name:ref+' 焊盘 '+num})\n        }\n        localPads.set(item.id,item.v.num)\n      }\n      if (item.type === 'FILL' && item.v.layerId===12) {\n        check(width(item.v),ref+' 封装孔线宽无效')\n        if(!hasHole(item.v) || !ring(item.v) || !base) {\n          warnings.push(ref+' 非标准封装孔或原点未知，未投影')\n          continue\n        }\n        const [,u,v,r] = item.v.path[0]\n        check(item.v.path[0].length===4 && [u,v,r].every(valid) && r>0,'封装孔参数无效')\n        footprintHoles.push({ref,hole:[...project(u,v),mm(r)]})\n      }\n    }\n    const mapped = new Set(), nets = new Map()\n    const pads = [...localPads.values()]\n    if(!pads.length) warnings.push(ref+' 封装内无 PAD')\n    for(const {num,local,net} of links.get(id) || []) {\n      if(local && localPads.get(local)!==num || !local && !pads.includes(num)) {\n        warnings.push(ref+' PAD_NET '+num+' 找不到同编号实体焊盘')\n        continue\n      }\n      let target = local\n      if(!target) {\n        const matches = [...localPads.keys()].filter(k=>localPads.get(k)===num)\n        if(matches.length===1) target = matches[0]\n        else warnings.push(ref+' 同编号焊盘缺少局部 ID')\n      }\n      if(target) {\n        check(!mapped.has(target),ref+' 同一实体焊盘映射重复')\n        mapped.add(target)\n      }\n      if(net && !netNames.has(net)) warn(ref+' 焊盘 '+num+' 无同名 NET 配置，需复核网络映射')\n      check(!nets.has(num) || nets.get(num)===net,ref+' 同编号焊盘网络冲突')\n      nets.set(num,net)\n    }\n    for(const [local,num] of localPads) {\n      if(!mapped.has(local)) warnings.push(ref+' 焊盘 '+num+' 未找到对应 PAD_NET')\n    }\n    const [x,y] = xy(c.x,c.y)\n    parts.push({ref,x,y,layer:c.layerId,angle:c.angle,pads,nets:Object.fromEntries(nets)})\n  }\n  if(!parts.length) warnings.push('板上无器件')\n  const rect = coverage(outlines,parts,holes,padDisks,warn)\n  for(const message of notices) warnings.push(message)\n  return {parts,holes,warnings,displayOrigin:origin ? xy(...origin) : null,rect,footprintHoles,padCenters}\n}\n\nmodule.exports={records,parse}\nreturn module.exports})();\nlib['./window']=(()=>{const module={exports:{}};\n'use strict'\n// Guard exact decimal boundaries against a few floating-point rounding units.\n// Zero tolerance is deliberately not relaxed for dimensional comparisons.\nfunction leq(a,b,...scale) {\n  if (![a,b,...scale].every(Number.isFinite)) throw RangeError('不可表示的尺寸')\n  return a \u003c= b || (b !== 0 && a-b \u003c= 4 * Number.EPSILON * Math.max(Math.abs(a),Math.abs(b),...scale.map(Math.abs)))\n}\n\n// EDA top view: footprint and component in mil, output mm with Y down.\nfunction project(point,origin,placement,deg) {\n  if (![point,origin,placement].every(p => Array.isArray(p) && p.length === 2 && [...p].every(Number.isFinite)) ||\n      !Number.isFinite(deg)) throw TypeError('invalid coordinate')\n  const [px,py] = point, [ox,oy] = origin, [cx,cy] = placement\n  const t=deg%360*Math.PI/180, x=px-ox,y=py-oy\n  const out = [(cx+x*Math.cos(t)-y*Math.sin(t))*.0254, -(cy+x*Math.sin(t)+y*Math.cos(t))*.0254]\n  if (!out.every(Number.isFinite)) throw RangeError('invalid projection')\n  return out\n}\n\nfunction clearance(edges,center,width,margin) {\n  if (!Array.isArray(edges) || edges.length \u003c 2 || ![...edges,center,width,margin].every(Number.isFinite) ||\n      width \u003c= 0 || margin \u003c 0) throw RangeError('invalid span')\n  const low=edges.reduce((a,b)=>Math.min(a,b)), high=edges.reduce((a,b)=>Math.max(a,b))\n  if (low === high) throw RangeError('invalid span')\n  const left=low-(center-width/2), right=center+width/2-high\n  if (![left,right].every(Number.isFinite)) throw RangeError('invalid gap')\n  return {left,right,pass:leq(margin,Math.min(left,right),low,high,center,width)}\n}\nmodule.exports={project,clearance,leq}\n\nreturn module.exports})();\nlib['./geometry']=(()=>{const module={exports:{}};\n'use strict'\n\n// Geometry is measured in mm. Never infer a dimension from missing data.\nconst {clearance, leq} = require('./window')\nconst finite = Number.isFinite\nconst validSize = x => finite(x) && x >= 0\nconst label = x => typeof x === 'string' && x.length > 0 && x.trim() === x\nconst numbers = a => Array.isArray(a) && a.length > 0 && [...a].every(label)\nconst dim = x => Number(x.toPrecision(12))\nconst dist = (a,b) => Math.hypot(a[0] - b[0], a[1] - b[1])\n\n// Each hole has unit capacity. Reassign an earlier candidate if a later\n// post can only fit there. An input-order greedy assignment is insufficient.\nfunction matchAxes(posts, holes, tol = 0.2, radiusTol = 0.05, requireRadius = false) {\n  if (!Array.isArray(posts) || !Array.isArray(holes) || !(posts.length || holes.length) ||\n      !validSize(tol) || !validSize(radiusTol)) throw RangeError('孔轴或公差无效')\n  const n = requireRadius ? 3 : (posts[0] ?? holes[0])?.length\n  for (const set of [posts, holes]) {\n    const seen = new Set()\n    for (const p of set) {\n      if (!Array.isArray(p) || p.length !== n || ![2,3].includes(n) ||\n          ![...p].every(finite) || (n === 3 && p[2] \u003c= 0)) throw RangeError('孔位或半径无效')\n      const key = p[0] + ',' + p[1]\n      if (seen.has(key)) throw RangeError('孔位重复，需核对机械轴')\n      seen.add(key)\n    }\n  }\n  const candidates = posts.map(p => {\n    const indices = []\n    holes.forEach((h,j) => {\n      if (leq(dist(p,h), tol, ...p.slice(0,2), ...h.slice(0,2)) &&\n          (n === 2 || leq(Math.abs(p[2]-h[2]), radiusTol, p[2], h[2]))) indices.push(j)\n    })\n    return indices.sort((a,b) => dist(p,holes[a])-dist(p,holes[b]))\n  })\n  const owner = holes.map(() => -1)\n  const unpaired = []\n  function augment(i, visited) {\n    for (const j of candidates[i]) {\n      if (visited.has(j)) continue\n      visited.add(j)\n      if (owner[j] \u003c 0 || augment(owner[j], visited)) {\n        owner[j] = i\n        return true\n      }\n    }\n    return false\n  }\n  for (let i=0; i\u003cposts.length; i++) if (!augment(i,new Set())) unpaired.push(posts[i])\n  return {unpaired, extra:holes.filter((_,j) => owner[j] \u003c 0)}\n}\n\nfunction findings(input, sections) {\n  const {ref,pins,pads,posts,holes,tol=0.2,radiusTol=0.05,height,limit,edges,center,width,margin} = input ?? {}\n  const result = []\n  const add = (code,actual,expected,message) => result.push({\n    code, ref:label(ref) ? ref : null,\n    level:code.endsWith('_UNKNOWN') ? 'unknown' : 'fail',\n    actual:actual ?? null, expected:expected ?? null, message\n  })\n  if (sections.includes('ref') && !label(ref)) add('REF_UNKNOWN',null,'非空位号','位号待核对')\n  if (sections.includes('pins')) {\n    if (!numbers(pins)) add('PINS_UNKNOWN',null,'符号引脚编号','引脚编号待核对')\n    if (!numbers(pads)) add('PADS_UNKNOWN',null,'封装焊盘编号','焊盘编号待核对')\n    if (numbers(pins) && numbers(pads)) {\n      const present = new Set(pads)\n      for (const pin of new Set(pins)) if (!present.has(pin)) add('PAD_MISSING',pads,pin,'无焊盘 '+pin)\n      const extra = [...present].filter(n => !pins.includes(n))\n      if (extra.length) add('PAD_ROLE_UNKNOWN',extra,pins,'核对无符号引脚的焊盘 '+extra.join(',')+' 是否为机械焊盘')\n    }\n  }\n  if (sections.includes('mounts')) {\n    try {\n      const {unpaired,extra} = matchAxes(posts,holes,tol,radiusTol)\n      for (const p of unpaired) {\n        // The nearest candidate is a diagnostic, never a suggested automatic edit.\n        const h = holes.reduce((q,h) => !q || dist(p,h) \u003c dist(p,q) ? h : q, null)\n        const actual = h && {nearest:h, distance:dim(dist(p,h)), ...(p.length===3 ? {radiusDelta:dim(h[2]-p[2])} : {})}\n        add('POST_MISMATCH',actual,{post:p,tol,...(p.length===3 ? {radiusTol} : {})},'支柱错位 '+p)\n      }\n      if (extra.length) add('HOLE_EXTRA',extra,[],'多余孔 '+extra.length)\n    } catch (e) {\n      if (!(e instanceof RangeError)) throw e\n      add('MOUNT_UNKNOWN',null,'有效孔轴坐标与非负公差',e.message)\n    }\n  }\n  if (sections.includes('height')) {\n    if (!validSize(height) || height===0 || !validSize(limit)) add('HEIGHT_UNKNOWN',validSize(height) ? height : null,validSize(limit) ? limit : null,'净高待测')\n    else if (!leq(height,limit)) add('HEIGHT_HIGH',height,limit,'超高 '+dim(height-limit)+' mm')\n  }\n  if (sections.includes('window')) {\n    try {\n      const {left,right,pass} = clearance(edges,center,width,margin)\n      if (!pass) add('WINDOW_CLEARANCE',{left:dim(left),right:dim(right)},margin,'窗口余量不足 '+dim(Math.min(left,right)).toFixed(2)+' mm')\n    } catch (e) {\n      if (!(e instanceof RangeError)) throw e\n      add('WINDOW_UNKNOWN',null,'两侧边缘、中心、宽度和单侧余量','窗口尺寸待核对')\n    }\n  }\n  return result\n}\n\nconst evaluate = input => findings(input, ['ref','pins','mounts','height','window'])\nmodule.exports = {evaluate, matchAxes, findings}\n\nreturn module.exports})();\nconst {project,clearance}=require('./window'),{evaluate}=require('./geometry');\nconst assert=(ok,msg)=>{if(!ok)throw Error(msg)},round=n=>Number(n.toFixed(8));\nfunction analyze(board,cfg){\n assert(cfg&&typeof cfg==='object'&&!Array.isArray(cfg),'约束必须是对象')\n const allowed=['ref','pins','posts','height','limit','tol','radiusTol','axis','body','center','width','margin','maxWidth','allowShift','allowWiden']\n for(const k of Object.keys(cfg))assert(allowed.includes(k),'不接受未声明的约束字段 '+k)\n for(const k of ['allowShift','allowWiden'])assert(typeof cfg[k]==='boolean','必须明确布尔锁定条件 '+k)\n const parts=board.parts.filter(p=>p.ref===cfg.ref)\n assert(parts.length===1,'需要唯一且存在的位号')\n const p=parts[0]\n assert(p.layer===1,'仅支持顶层器件')\n assert(['x','y'].includes(cfg.axis),'开窗必须选择 x 或 y 轴')\n assert(Array.isArray(cfg.body)&&cfg.body.length===2&&cfg.body.every(n=>Number.isFinite(n)&&n>0),'器件外形须提供正的长宽')\n const [w,h]=cfg.body\n // Local package centre is the placement origin. Project four corners, not the silkscreen.\n const edges=[-w/2,w/2].flatMap(x=>[-h/2,h/2].map(y=>round(project([x/.0254,y/.0254],[0,0],[p.x/.0254,-p.y/.0254],p.angle)[cfg.axis==='x'?0:1])))\n const holes=board.holes\n const input={...cfg,pads:p.pads,holes,edges}\n const issues=evaluate(input)\n const extra=(code,message,actual,expected)=>issues.push({code,message,actual,expected,level:code.endsWith('_UNKNOWN')?'unknown':'fail',ref:p.ref})\n if(board.warnings?.length)extra('SCOPE_UNKNOWN','原生读取有未覆盖项',board.warnings,'核对来源')\n if(!Number.isFinite(cfg.maxWidth)||cfg.maxWidth\u003c=0)extra('WIDTH_LIMIT_UNKNOWN','最大开窗宽度待确认',null,'正数 mm')\n else if(cfg.width>cfg.maxWidth)extra('WIDTH_LIMIT','开窗超过允许宽度',cfg.width,cfg.maxWidth)\n const bounds=board.rect\n if(!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite))extra('OUTLINE_UNKNOWN','无法定位矩形边界',bounds??null,'单个矩形')\n else {\n  if(p.x\u003cbounds[0]||p.x>bounds[0]+bounds[2]||p.y\u003cbounds[1]||p.y>bounds[1]+bounds[3])extra('ORIGIN_OUTSIDE','器件原点在板框投影外，需核对悬伸与坐标系',[p.x,p.y],bounds)\n  if(holes.some(([x,y,r])=>x-r\u003cbounds[0]||x+r>bounds[0]+bounds[2]||y-r\u003cbounds[1]||y+r>bounds[1]+bounds[3]))extra('HOLE_OUTSIDE','圆孔越出矩形边界',holes,bounds)\n }\n if(Array.isArray(bounds)&&bounds.length===4&&bounds.every(Number.isFinite)&&[cfg.width,cfg.center].every(Number.isFinite)){\n  const idx=cfg.axis==='x'?0:1,lo=bounds[idx],hi=lo+bounds[idx+2]\n  if(cfg.center-cfg.width/2\u003clo||cfg.center+cfg.width/2>hi)extra('OUTSIDE','开窗超出板框投影范围',[cfg.center,cfg.width],[lo,hi])\n }\n let gap=null\n try{gap=clearance(edges,cfg.center,cfg.width,cfg.margin)}catch(e){if(!(e instanceof RangeError))throw e}\n const unique=new Set(issues.map(i=>i.code))\n const candidates={}\n if(!issues.length)candidates.KEEP={}\n else if(unique.size===1&&unique.has('WINDOW_CLEARANCE')){\n  const lo=Math.min(...edges),hi=Math.max(...edges)\n  const idx=cfg.axis==='x'?0:1,start=bounds[idx],end=start+bounds[idx+2]\n  const fits=(c,w)=>c-w/2>=start&&c+w/2\u003c=end&&clearance(edges,c,w,cfg.margin).pass\n  const center=round(Math.max(start+cfg.width/2,Math.min(end-cfg.width/2,(lo+hi)/2)))\n  if(cfg.allowShift===true&&fits(center,cfg.width))candidates.SHIFT={center}\n  const width=Math.ceil(2*(Math.max(cfg.center-lo,hi-cfg.center)+cfg.margin)*1000-1e-8)/1000\n  if(cfg.allowWiden===true&&width\u003c=cfg.maxWidth&&fits(cfg.center,width))candidates.WIDEN={width}\n }else{\n  if(unique.has('PAD_MISSING'))candidates.FOOTPRINT={}\n  if(unique.has('POST_MISMATCH')||unique.has('HOLE_EXTRA'))candidates.MOUNTS={}\n  if(unique.has('HEIGHT_HIGH'))candidates.HEADROOM={}\n  if(issues.some(i=>i.level==='unknown'))candidates.MEASURE={}\n }\n if(!Object.keys(candidates).length)candidates.HOLD={}\n return {p,rect:board.rect,input,issues,gap,candidates}\n}\nfunction template(ref) {\n  if(typeof ref!=='string'||!ref.trim()||ref!==ref.trim()||ref.length>128||\n    /[\\x00-\\x1f\\x7f\\u202a-\\u202e\\u2066-\\u2069]/.test(ref))throw Error('位号含控制字符、空白或过长，请人工核对。')\n  return {ref,pins:[],posts:[],tol:null,radiusTol:null,height:null,limit:null,\n    axis:null,body:null,center:null,width:null,margin:null,maxWidth:null,\n    allowShift:false,allowWiden:false}\n}\nfunction limits(docs){\n  let count=0,expanded=0\n  for(const d of docs.values())for(const {type,v} of d.items){\n    if(type==='COMPONENT'&&++count>3000)throw Error('元件超过 3000 个，请改用本地命令行。')\n    if(type==='ATTR'&&v.key==='Footprint'&&d.kind==='PCB')expanded+=docs.get(v.value)?.items.length||0\n    if(type==='ATTR'&&v.key==='Designator'&&typeof v.value==='string'&&v.value.length>128||\n       type==='PAD'&&typeof v.num==='string'&&v.num.length>128)throw Error('位号或焊盘编号过长。')\n  }\n  if(expanded>80000)throw Error('重复封装展开后的图元过多，请改用本地命令行。')\n}\nfunction precheck(board,ref,cfg,analyze,template){\n  if(!board||!cfg||typeof cfg!=='object'||Array.isArray(cfg)||ref!==cfg.ref)\n    throw Error('约束位号必须与所选器件完全一致。')\n  const p=board.parts.find(p=>p.ref===ref)\n  if(!p||p.layer!==1)throw Error('本页仅对顶层器件做板壳预检。')\n  const blank=template(ref), missing=[]\n  for(const k of Object.keys(blank)){\n    if(!Object.hasOwn(cfg,k)||cfg[k]===null||\n      (['pins','posts'].includes(k)&&(!Array.isArray(cfg[k])||!cfg[k].length)))missing.push(k)\n  }\n  if(missing.length)throw Error('待补充字段：'+missing.join('、'))\n  if(cfg.posts.length>256||cfg.pins.length>4096||board.holes.length>256)\n    throw Error('孔轴或引脚数量超出页面预检范围。')\n  if(!cfg.posts.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&p[2]>0))\n    throw Error('支柱轴需填写 [X, Y, 对应孔的目标半径]。')\n  const result=analyze(board,cfg)\n  return {ref,issues:result.issues.map(i=>({code:i.code,message:i.message})),gap:result.gap}\n}\nfunction handleWorker(read,strict,analyze,template,limits,precheck){\n  let board\n  self.onmessage=({data:{id,kind,bytes,ref}})=>{\n    try{\n      if(kind==='board')board=null\n      const max=kind==='board'?8*1024*1024:128*1024\n      if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength||bytes.byteLength>max)throw Error('文件大小无效或超出限制。')\n      const s=new TextDecoder('utf-8',{fatal:true}).decode(bytes)\n      if(kind==='board'){\n        limits(read.records(s))\n        const b=read.parse(s)\n        if(!b.parts.length)throw Error('没有可选器件。')\n        if(b.padCenters.length>25000||b.holes.length>3000)throw Error('图元超出预览范围，请改用本地命令行。')\n        board=b\n        // Net names and the original file never need to leave the worker.\n        const {rect,holes,footprintHoles,padCenters,displayOrigin,warnings}=b\n        const parts=b.parts.map(({ref,x,y,layer,angle,pads})=>({ref,x,y,layer,angle,pads}))\n        self.postMessage({id,kind,result:{parts,rect,holes,footprintHoles,padCenters,displayOrigin,warnings}})\n      }else if(kind==='config'){\n        self.postMessage({id,kind,result:precheck(board,ref,strict(s),analyze,template)})\n      }else throw Error('未知操作。')\n    }catch(e){\n      self.postMessage({id,kind,error:String(e.message||'读取失败，请核对格式。').slice(0,500)})\n    }\n  }\n}\nhandleWorker(require('./native'),require('../strict'),analyze,template,limits,precheck);\n",function template(ref) {
+  if(typeof ref!=='string'||!ref.trim()||ref!==ref.trim()||ref.length>128||
+    /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(ref))throw Error('位号含控制字符、空白或过长，请人工核对。')
+  return {ref,pins:[],posts:[],tol:null,radiusTol:null,height:null,limit:null,
+    axis:null,body:null,center:null,width:null,margin:null,maxWidth:null,
+    allowShift:false,allowWiden:false}
+});</script></body></html>

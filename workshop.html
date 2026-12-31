@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-1GEK6e4uK/WrbrFRV6/CdSwxVhaJTS/Fa2vOvVepwVo='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-VTefCn4xWzVOTAS2LMdL1TB3n0faxV2lV/nkm0tLNXM='; base-uri 'none'; form-action 'none'">
 <title>J1 开窗实验 · 板壳协同检查</title><style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f3;color:#162d48;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 main{max-width:1140px;margin:auto;padding:24px}header{background:#112f49;color:white;padding:24px 28px;border-radius:19px}
@@ -198,7 +198,7 @@ function findings(input, sections) {
     }
   }
   if (sections.includes('height')) {
-    if (!validSize(height) || !validSize(limit)) add('HEIGHT_UNKNOWN',validSize(height) ? height : null,validSize(limit) ? limit : null,'净高待测')
+    if (!validSize(height) || height===0 || !validSize(limit)) add('HEIGHT_UNKNOWN',validSize(height) ? height : null,validSize(limit) ? limit : null,'净高待测')
     else if (!leq(height,limit)) add('HEIGHT_HIGH',height,limit,'超高 '+dim(height-limit)+' mm')
   }
   if (sections.includes('window')) {

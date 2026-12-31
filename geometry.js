@@ -85,7 +85,7 @@ function findings(input, sections) {
     }
   }
   if (sections.includes('height')) {
-    if (!validSize(height) || !validSize(limit)) add('HEIGHT_UNKNOWN',validSize(height) ? height : null,validSize(limit) ? limit : null,'净高待测')
+    if (!validSize(height) || height===0 || !validSize(limit)) add('HEIGHT_UNKNOWN',validSize(height) ? height : null,validSize(limit) ? limit : null,'净高待测')
     else if (!leq(height,limit)) add('HEIGHT_HIGH',height,limit,'超高 '+dim(height-limit)+' mm')
   }
   if (sections.includes('window')) {
