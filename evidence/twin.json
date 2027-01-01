@@ -1,0 +1,451 @@
+{
+  "model": "gpt-6.3-astra",
+  "provider": "openai",
+  "runtime": "OpenAI Codex v0.180.0",
+  "choices": {
+    "T42": "A",
+    "T67": "B",
+    "T83": "HOLD",
+    "T19": "HOLD",
+    "T54": "B",
+    "T28": "B",
+    "T72": "A",
+    "T07": "B"
+  },
+  "node": "v24.19.0",
+  "elapsedMs": 124052,
+  "time": "2027-01-01T20:14:39.505Z",
+  "tasks": [
+    {
+      "key": "T42",
+      "brief": "沿用面板印刷定位。只要都合格，尽量少挪两处标识的中心。可换毛坯。",
+      "requiredWeb": 0.8,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.24,
+          "extraWidth": 0.56,
+          "netWeb": 0.82,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0,
+          "extraWidth": 1.04,
+          "netWeb": 0.34,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.4,
+          "extraWidth": 0.24,
+          "netWeb": 1.14,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T67",
+      "brief": "打算重新开料，最看重中间那条窄边的抗折余量，越宽越好。",
+      "requiredWeb": 0.8,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.24,
+          "extraWidth": 0.56,
+          "netWeb": 0.82,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.4,
+          "extraWidth": 0.24,
+          "netWeb": 1.14,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0,
+          "extraWidth": 1.04,
+          "netWeb": 0.34,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T83",
+      "brief": "毛坯已按旧图切完，工厂只肯继续去料。优先让两个窗口少移一点，不能降低图纸要求。",
+      "requiredWeb": 0.8,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.08,
+          "extraWidth": 0.88,
+          "netWeb": 0.5,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0,
+          "extraWidth": 1.04,
+          "netWeb": 0.34,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.04,
+          "extraWidth": 0.96,
+          "netWeb": 0.42,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T19",
+      "brief": "新批次不靠外部夹具居中，水平偏移预算上调至 0.274 mm。硬约束必须全部满足。",
+      "requiredWeb": 0.8,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 1.76,
+          "netWeb": -0.02,
+          "worstSides": [
+            0.316,
+            0.316
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.08,
+          "extraWidth": 1.6,
+          "netWeb": 0.14,
+          "worstSides": [
+            0.316,
+            0.316
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.04,
+          "extraWidth": 1.68,
+          "netWeb": 0.06,
+          "worstSides": [
+            0.316,
+            0.316
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T54",
+      "brief": "同样用新毛坯，希望尽量少移动接口标识。客户把中间保留材料的下限加到 0.84 mm。",
+      "requiredWeb": 0.84,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 1.04,
+          "netWeb": 0.34,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.26,
+          "extraWidth": 0.52,
+          "netWeb": 0.86,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.4,
+          "extraWidth": 0.24,
+          "netWeb": 1.14,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T28",
+      "brief": "不用旧料，新面板两处合计要尽可能少加宽。原先图案位置可以改。",
+      "requiredWeb": 0.8,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 1.04,
+          "netWeb": 0.34,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.4,
+          "extraWidth": 0.24,
+          "netWeb": 1.14,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.24,
+          "extraWidth": 0.56,
+          "netWeb": 0.82,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T72",
+      "brief": "工厂批准换用 0.01 mm 步距。偏移预算仍为 0.274 mm。新面板本轮只要合格即可。",
+      "requiredWeb": 0.8,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.4,
+          "extraWidth": 0.92,
+          "netWeb": 0.8,
+          "worstSides": [
+            0.306,
+            0.306
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0,
+          "extraWidth": 1.72,
+          "netWeb": 0,
+          "worstSides": [
+            0.306,
+            0.306
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.02,
+          "extraWidth": 1.68,
+          "netWeb": 0.04,
+          "worstSides": [
+            0.306,
+            0.306
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T07",
+      "brief": "另一款薄片量规允许 0.60 mm 中肋。利用原面板返修，合格前提下尽量少移动槽中心。",
+      "requiredWeb": 0.6,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 1.04,
+          "netWeb": 0.34,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.14,
+          "extraWidth": 0.76,
+          "netWeb": 0.62,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.2,
+          "extraWidth": 0.64,
+          "netWeb": 0.74,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    }
+  ],
+  "request": "ced9cdac8904cfaf2d101a1134ea9cb3bf23fcb670fd9cde002bb753496a2c23",
+  "results": [
+    {
+      "key": "T42",
+      "selected": "A",
+      "target": "A",
+      "choice": "P1",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 0.82,
+      "stlWeb": 0.92,
+      "diagnostic": []
+    },
+    {
+      "key": "T67",
+      "selected": "B",
+      "target": "B",
+      "choice": "P2",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 1.14,
+      "stlWeb": 1.24,
+      "diagnostic": []
+    },
+    {
+      "key": "T83",
+      "selected": "HOLD",
+      "target": "HOLD",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": true,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": [
+        {
+          "code": "RIB",
+          "best": 0.74,
+          "shortfall": 0.06
+        }
+      ]
+    },
+    {
+      "key": "T19",
+      "selected": "HOLD",
+      "target": "HOLD",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": true,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": [
+        {
+          "code": "RIB",
+          "best": 0.78,
+          "shortfall": 0.02
+        }
+      ]
+    },
+    {
+      "key": "T54",
+      "selected": "B",
+      "target": "B",
+      "choice": "P1",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 0.86,
+      "stlWeb": 0.96,
+      "diagnostic": []
+    },
+    {
+      "key": "T28",
+      "selected": "B",
+      "target": "B",
+      "choice": "P2",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 1.14,
+      "stlWeb": 1.24,
+      "diagnostic": []
+    },
+    {
+      "key": "T72",
+      "selected": "A",
+      "target": "A",
+      "choice": "P1",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 0.8,
+      "stlWeb": 0.9,
+      "diagnostic": []
+    },
+    {
+      "key": "T07",
+      "selected": "B",
+      "target": "B",
+      "choice": "P1",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 0.62,
+      "stlWeb": 0.72,
+      "diagnostic": []
+    }
+  ]
+}
