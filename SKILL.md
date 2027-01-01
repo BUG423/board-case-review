@@ -20,3 +20,9 @@ description: 用嘉立创 EDA 专业版 PCB 和装配约束复核自绘封装、
 ## 快速练习
 
 从 cases/widen.json 和 cases/tolerance.json 开始，使用内置 Coupon。先让宿主自己选动作，再查看 README 中的预期结果。随后改用 cases/unknown.json，确认不能自动生成合格修订。每次使用新的输出目录。
+
+## 两个相邻接口共用前面板
+
+当两处窗口处于同一高度时，不可只做两次单窗修订。先阅读 twin.md 的输入限制。矩形基准、顶层零度、同排接口和外部尺寸都已确认后，运行 `node panel.js plan constraints.json brief.txt request.json board.epcb2`。检查单侧余量、最坏中肋、定位方式、是否只能去料和允许的移动步距。只从 result.plans 中选择符合需求的一项。按顺序从 P1 编号。没有合格项或偏好不明确时返回 HOLD，并说明最接近的尺寸或列出可行项的差异。
+
+用请求 id 与 choice 两字段写出独立的 decision.json。运行 `node panel.js apply constraints.json brief.txt decision.json out-review board.epcb2`，只使用带 review.json 的完整输出。输入改变时重做计划。明确说明量规的检查范围和夹具假设。P1 试装底座和上盖仅适配教学板，不能代替真实外壳。练习时运行 `node twin-accept.js`。模型回放不能宣称新发起了模型调用。

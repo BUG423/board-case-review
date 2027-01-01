@@ -2,6 +2,20 @@
 
 #嘉立创EDA AI生态热身赛
 
+[▶ 看 2 分 08 秒演示](https://bug423.github.io/board-case-review/) · [直接试双窗](https://bug423.github.io/board-case-review/twin.html) · [拆看 3D 装配](https://bug423.github.io/board-case-review/explosion.html) · [初次提交版本](https://github.com/BUG423/board-case-review/tree/80707045e04389d092f72733fc2b4284c2ec4bfe)
+
+## 1 月 2 日补充 · 两个窗口各自合格，合起来却不合格
+
+两个相邻接口分别扩孔，单侧余量都过线，中间却只剩 **0.34 mm**。让 Agent 保留刻线，可得到 **0.82 mm**。换成优先加厚中间的材料，可得到 **1.14 mm**。如果已经开过孔且只能去料，最多只剩 **0.74 mm**，低于 0.80 mm 的要求。工具在这一步停止导出。
+
+<a href="https://bug423.github.io/board-case-review/explosion.html"><img src="evidence/Twin-P1/explode.png" width="440" alt="P1 底座、前面板、教学板、接口和上盖分解图"></a>
+
+**用 Node.js 22 或更新版本运行 `node twin-accept.js`**。无需密钥，重新读板、复算选择并反查 7 份已渲染的 STL。要看模型在哪些地方会误解需求，请看[另拟十二题与固定策略对照](twin.md)、[本机两款小模型的首次结果](twin-local.md)和[意见不一致时怎么办](twin-consensus.md)。夹具对中是前提，松放和实物试装仍待验证。
+
+[补充目标验收表与命令](twin.md#目标与验收) · [Twin 原生板和 CLI 复核](twin-board.md) · [试装件与截线](twin-carrier.md) · [故障注入](panel-challenge.md)
+
+## 首版案例 · 单接口偏心
+
 **窗口比器件宽 1 mm，为什么装配余量仍然不够？**
 
 硬件工程师拿到 PCB，结构工程师给出壳体约束。这个 Agent 从专业版工程中读取真实焊盘和安装孔，找出不匹配的地方，再按允许修改的尺寸选择工具。每次修改只写新的约束副本，重新读取原板，用最坏公差再次验收。
@@ -70,6 +84,8 @@ node pilot.js replay check-openai.json evidence/openai.json
 模型选择工具，不负责确定毫米数。已有 8 个模型开发方在同一套 8 个公开开发案例上各命中 8 个工具动作。批量数值提示与逐条短句适配器不同，结果不代表模型能力排名，也不代表处理了 8 个故障。仅两个案例实际产生名义修订，一个对照无需改动，五个需人工核对。支持本地推理；私有板切勿放进公开仓库。
 
 ## 目标验收表
+
+双接口的独立验收表见 [Twin](twin.md#目标与验收)。以下是原有单接口的验收清单。
 
 每条可独立执行。bench 退出 0 表示本次名义检查通过，2 表示尚有未解决项，1 表示输入或动作被拒。assist 使用公差预算，可能拒绝 bench 通过的结果。
 

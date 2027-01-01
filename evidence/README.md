@@ -1,5 +1,11 @@
 # 模型接入和复现实验
 
+## 双接口补充实验
+
+除下文的单接口共同试题外，Twin 增加了[八道开发题](twin.json)、[十二道另拟题](twin-holdout.json)、[本机 Qwen](twin-local-qwen.json) 和 [本机 GLM](twin-local-glm.json)。输入和分工见[双窗验收表](../twin.md)与[本机试验](../twin-local.md)。不同任务不能合并成一个准确率。执行 `node twin-accept.js` 还会从 [P1 实体](Twin-P1/) 复算[截线与体积](carrier-sections.json)。命令均从仓库根目录运行。
+
+## 单接口共同试题
+
 同一套 Coupon 文件、8 份约束、同一套判定内核。运行时间来自一次本地执行，不用于比较模型快慢。输入、建议和剩余问题可在各 JSON 文件核对。每个输出文件名应为新文件。测试前运行 node --test。
 
 |开发方及模型|本次实测环境|分类命中|原始结构化记录|
