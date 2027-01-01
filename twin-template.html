@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Twin 双接口面板实验台 · 嘉立创EDA 自绘封装与板壳协同检查 Agent</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f0f6f7;--bg:#081522;--line:#274151;--pale:#abc2ce;--panel:#102331;--sea:#73f1c7;--alert:#ffb477}
+body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+nav,main,footer{width:min(94%,1360px);margin:auto}
+nav,footer,.line,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:14px 0;border-bottom:1px solid var(--line);color:var(--pale);font-size:13px}
+.logo{display:inline-flex;gap:11px;align-items:center;color:var(--sea);letter-spacing:.1em;font-weight:750}
+.logo svg{width:34px;height:27px}
+a{color:var(--sea);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.35vw,36px);letter-spacing:.015em;line-height:1.4}h2{font-size:17px}h3{font-size:15px}
+.hero{margin:22px auto 18px}.hero p{color:var(--pale);margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.visual,aside,.export{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.visual{background-color:#0a202d;background-image:linear-gradient(#1c394649 1px,transparent 1px),linear-gradient(90deg,#1c394649 1px,transparent 1px);background-size:22px 22px}
+.intro{padding:16px 20px 0}
+.art{margin:auto;display:block;width:100%;height:auto;max-width:940px}
+.art[hidden]{display:none}
+.dims{display:flex;gap:4px 28px;justify-content:center;flex-wrap:wrap;color:var(--pale);font-size:14px;margin:-3px 12px 14px}
+button{font:inherit;color:inherit;background:#132f3d;border:1px solid #335466;border-radius:7px;padding:8px 13px;cursor:pointer;transition:border .15s,background .15s}
+button:hover:not([disabled]){border-color:var(--sea)}
+button[disabled]{cursor:not-allowed;opacity:.42}
+button[aria-pressed=true],.action:not([disabled]){background:#124438;color:var(--sea);border-color:var(--sea)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffce8b;outline-offset:4px}
+button.small{padding:5px 12px;font-size:13px}#status{font-weight:700}
+.tagline,small,.faint{font-size:13px;color:var(--pale)}
+.yes{color:var(--sea)}.no{color:var(--alert)}
+.values{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#0b1e2b}
+.values div{padding:12px 18px;border-right:1px solid var(--line)}
+.values div:last-child{border:none}.values span{font-size:13px;display:block;color:var(--pale)}
+.values b{font-size:clamp(16px,1.6vw,23px);white-space:nowrap}
+.note{padding:13px 18px;background:#132d3b;min-height:50px}
+#plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0 0}
+#plans button{text-align:left;padding:11px 15px;background:#102432}
+#plans button[aria-pressed=true]{background:#153c39}
+#plans span{display:block;font-size:13px;color:var(--pale)}
+#plans b{font-size:17px}
+.comparison{margin:18px 0}
+.replay{padding:16px;background:#0d2331;border:1px solid var(--line);border-radius:10px;margin:12px 0 18px}
+.replay select{color:var(--sea);background:#102e3d;max-width:100%;font:inherit;border:1px solid #426270;border-radius:6px;padding:6px}
+.replay p{margin:10px 0 4px;font-size:14px}
+.replay b{color:var(--sea);display:block;margin:6px 0}
+aside{padding:18px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.filters button{padding:9px 4px;font-size:14px}
+aside p{color:var(--pale);font-size:13px;min-height:46px}
+hr{margin:16px 0;border:none;border-top:1px solid var(--line)}
+label{display:flex;align-items:center;gap:9px;font-size:14px}
+output{color:var(--sea);font-weight:600}
+input{accent-color:var(--sea);cursor:pointer}
+input[type=range]{width:100%;margin:12px 0 18px;height:8px}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+.flags{display:grid;gap:13px}
+.export{margin-top:14px;padding:16px}
+.tools{gap:7px;margin-top:12px}
+.tools button{flex:1;font-weight:600}
+.full{margin-top:10px;width:100%;font-size:14px}
+details{border-top:1px solid var(--line);padding:15px 0;color:var(--pale)}
+summary{cursor:pointer;color:var(--paper)}details p{font-size:14px;max-width:100ch;margin:8px 0}
+footer{padding:17px 0 26px;border-top:1px solid var(--line);font-size:13px;color:var(--pale)}
+@media(max-width:1000px){.layout{grid-template-columns:1fr 260px;gap:10px}.values div{padding:10px}.filters button{font-size:13px}#plans{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.layout{display:block}nav{gap:6px}.tagline{display:none}.hero{margin:16px auto}aside{padding:16px}.filters{grid-template-columns:repeat(4,1fr)}aside p{min-height:0}.values{grid-template-columns:repeat(2,1fr)}.values div:nth-child(2){border-right:0}.values div:nth-child(n+3){border-top:1px solid var(--line)}details{margin-top:16px}.intro{padding:12px}.note{font-size:14px}.values span{font-size:12px}.filters button{font-size:12px}}
+</style>
+</head>
+<body>
+<nav><span class="logo"><svg aria-hidden="true" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="1" width="34" height="26" rx="4"/><path d="M7 8H15V20H7ZM21 8H29V20H21Z"/></svg>BOARD / CASE</span><span class="tagline">嘉立创EDA 自绘封装与板壳协同检查 Agent</span><a href="explosion.html">看 P1 三维装配 ↗</a><a href="https://github.com/BUG423/board-case-review/blob/main/twin.md">工程与复核方法 ↗</a></nav>
+<main>
+<section class="hero">
+<h1>两个窗口都合格，为什么面板还要改？</h1>
+<p>从两边一起扩孔，中间的材料会变薄。对比联合方案，找出能保住中肋的尺寸。</p>
+</section>
+<div class="layout">
+<div>
+<div class="visual">
+<div class="line intro"><h2 id="choice">分别扩孔</h2><span class="tagline">Twin　/　50.80 × 18.00 × 2.00 mm</span><button id="mode" class="small">正视图</button></div>
+<canvas class="art" width="1800" height="824" id="art" role="img" aria-label="面板几何及净肋"></canvas>
+<div class="dims"><span id="j1"></span><span id="j2"></span></div>
+<div class="values">
+<div><span>最坏中肋</span><b id="net">—</b> <small>mm</small></div>
+<div><span>最小侧隙</span><b id="minSide">—</b></div>
+<div><span>总平移</span><b id="move">—</b></div>
+<div><span>总加宽</span><b id="widen">—</b></div>
+</div>
+<div class="note" role="status"><span id="status"></span>　<span id="reason"></span></div>
+</div>
+<section class="comparison">
+<div class="line"><h2>按最坏中肋比较</h2><small id="count"></small></div><div id="plans"></div>
+</section>
+<section class="replay">
+<div class="line"><h2>回放模型的选择</h2>
+<select id="trace" aria-label="回放模型的选择">
+<option value="">手动比较</option>
+<option value="T42">T42 · 沿用刻线</option>
+<option value="T67">T67 · 加厚中肋</option>
+<option value="T83">T83 · 只许去料</option>
+<option value="T19">T19 · 去掉夹具</option>
+<option value="T54">T54 · 更严下限</option>
+<option value="T28">T28 · 节省材料</option>
+<option value="T72">T72 · 细化步距</option>
+<option value="T07">T07 · 薄片返修</option>
+</select></div>
+<p id="brief"></p><b id="decision" aria-live="polite"></b>
+<small>基于 <a href="https://github.com/BUG423/board-case-review/blob/main/evidence/twin.json">OpenAI 实跑记录</a> 离线复算。切换方案或修改条件即退出回放。</small>
+</section>
+</div>
+<div>
+<aside>
+<div class="line"><h2>装配与加工条件</h2><small id="work"></small></div>
+<div class="filters">
+<button data-preset="new">夹具定位</button><button data-preset="used">旧板返修</button>
+<button data-preset="loose">自由放置</button><button data-preset="fine">精细加工</button>
+</div>
+<p id="help"></p><hr>
+<label for="rib" class="line">中肋下限<output id="min"></output></label>
+<input id="rib" type="range" min="0.50" max="1.40" step="0.01" value="0.80">
+<label for="drift" class="line">横向偏移预算<output id="offset"></output></label>
+<input id="drift" type="range" min="0" max="0.30" step="0.001" value="0.10">
+<div class="flags">
+<label><input type="checkbox" id="recut">旧孔只能继续去料</label>
+<label><input type="checkbox" id="fine">步距细化至 0.01 mm</label>
+<label><input type="checkbox" id="lock">锁住两个窗口中心</label>
+</div>
+</aside>
+<div class="export">
+<h3>导出试装面板</h3>
+<small>只为通过检验的联合方案生成文件。</small>
+<div class="tools"><button data-cad="stl" class="action" disabled>STL</button><button data-cad="svg" disabled>SVG</button><button data-cad="scad" disabled>SCAD</button></div>
+<button id="export" class="full" disabled>保存尺寸与检查记录 ↓</button></div>
+</div>
+</div>
+<details><summary>怎么看图和检查范围</summary>
+<p>图中窗口内为名义宽度，下方 ↔ 为中心 X 坐标，单位 mm。中间着色为名义实体，标注值为扣减两侧边缘误差后的最坏厚度。两个开口分别适配 8 mm 宽的教学包络，每侧至少 0.30 mm。单个切边误差按 0.05 mm 计。板和两个接口一起移动，偏移只扣在侧隙上。</p>
+<p>板上坐标由 Twin.epcb2 读取，板文件摘要 @@PCB@@。夹具对中和松放纯平移为两种假设。精细加工仅改变允许的离散步距，不自动改善工艺误差。只验证共同水平截面及导出几何，未覆盖转角、外壳垂直配合、结构强度或真实加工能力。请勿据此直接下单。</p>
+<p>本页离线计算，不发起模型调用。模型偏好选择另见 <a href="https://github.com/BUG423/board-case-review/blob/main/evidence/twin.json">运行记录</a>。</p>
+</details>
+<noscript>请启用 JavaScript 或在仓库内使用 Node.js 进行复核。</noscript>
+</main>
+<footer><span>#嘉立创EDA AI生态热身赛</span><a href="https://github.com/BUG423/board-case-review/blob/main/twin-board.md">原生板图与网络核验 ↗</a><a href="https://bug423.github.io/board-case-review/">观看首版演示 ↗</a></footer>
+<script>@@JS@@</script>
+</body></html>
