@@ -1,0 +1,759 @@
+{
+  "model": "qwen2.5-1.5b-instruct",
+  "provider": "local-gguf",
+  "runtime": "node-llama-cpp CPU",
+  "weights": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "replies": [
+    "{\n    \"intent\": \"FIT\"\n}",
+    "{\n    \"intent\": \"RIB\"\n}",
+    "{\n    \"intent\": \"AREA\"\n}",
+    "{\"intent\": \"FIT\"}",
+    "{\n    \"intent\": \"FIT\"\n}",
+    "{\n    \"intent\": \"FIT\"\n}",
+    "{\n    \"intent\": \"FIT\"\n}",
+    "{\n    \"intent\": \"RIB\"\n}",
+    "{\n    \"intent\": \"FIT\"\n}",
+    "{\n    \"intent\": \"MOVE\"\n}",
+    "{\n    \"intent\": \"FIT\"\n}",
+    "{\"intent\": \"RIB\"}"
+  ],
+  "node": "v24.19.0",
+  "elapsedMs": 22030,
+  "time": "2027-01-01T20:29:14.858Z",
+  "settings": {
+    "temperature": 0,
+    "maxTokens": 48,
+    "threads": 5,
+    "contextSize": 2048,
+    "grammar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "enum": [
+            "MOVE",
+            "AREA",
+            "RIB",
+            "FIT",
+            "UNKNOWN"
+          ]
+        }
+      }
+    }
+  },
+  "messages": [
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：激光刻字已校准到旧槽线，移位的工时按两个中心改动距离累计。总工时最低的合格方案优先。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：两个插口之间要印一条白色分界线。通过检验后，希望可供印刷的净宽尽可能大，孔位可以重排。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：报价单按两个开口比以前多切掉的面积计费。两扇窗同高，高度保持不变。希望选最便宜的合格方案。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：备料架上只有这片已加工的挡板，禁止补料，也不准减少检验余量。若有多种合格做法，选中间实料最多的一种。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：试装件的中心线可重排，图纸只要求所有尺寸落在允差内。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：两扇窗高度相同且不变，面板表面印有导光涂层。合格后尽量少损失涂层面积。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：右边是定位基准，生产线无法重新设定它的中心。左边可以重设，合格前提下改动距离越短越好。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：两窗之间准备用来做一道遮光筋，左右边角的富余帮不上忙。只按两孔之间最窄的实料宽度择优。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：输出前必须满足质检的尺寸红线，不能先加工再申请特采。能做的话希望少增加开口总宽。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：两个标尺的零点都要重新对准，我关心两条中心线合计挪动几毫米，越少越省工。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：备用挡板已经开孔，无法换料。合格后再比较加工量，两个窗口增加的宽度之和能少一点就少一点。",
+    "识别工程师对双窗口面板的优先目标。合格性由程序另行检查，你只需理解需求，从下列代号中选一项。\nMOVE = 让两个窗口的中心位置尽量少移动。\nAREA = 尽量少加宽，减少开口面积的增加。\nRIB = 让两个开口之间保留的材料尽量宽。\nFIT = 只要求合格，没有其他偏好。\nUNKNOWN = 不确定、含糊或目标冲突。\n仅返回一个 JSON 对象，intent 字段为所选代号。\n工程师的需求：这批材料切边散差偏大，板上两件还要共用同一个装配公差预算。需要全部达标，若可选则保留更厚的分隔条。"
+  ],
+  "rows": [
+    {
+      "key": "H51",
+      "brief": "激光刻字已校准到旧槽线，移位的工时按两个中心改动距离累计。总工时最低的合格方案优先。",
+      "requiredWeb": 0.97,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.42,
+          "extraWidth": 0.36,
+          "netWeb": 1.14,
+          "worstSides": [
+            0.3,
+            0.32
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0,
+          "extraWidth": 1.2,
+          "netWeb": 0.3,
+          "worstSides": [
+            0.32,
+            0.32
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.36,
+          "extraWidth": 0.48,
+          "netWeb": 1.02,
+          "worstSides": [
+            0.3,
+            0.32
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H63",
+      "brief": "两个插口之间要印一条白色分界线。通过检验后，希望可供印刷的净宽尽可能大，孔位可以重排。",
+      "requiredWeb": 0.82,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.38,
+          "extraWidth": 0.4,
+          "netWeb": 1.12,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.24,
+          "extraWidth": 0.68,
+          "netWeb": 0.84,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0,
+          "extraWidth": 1.16,
+          "netWeb": 0.36,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H25",
+      "brief": "报价单按两个开口比以前多切掉的面积计费。两扇窗同高，高度保持不变。希望选最便宜的合格方案。",
+      "requiredWeb": 0.83,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.44,
+          "extraWidth": 0.24,
+          "netWeb": 1.18,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0,
+          "extraWidth": 1.12,
+          "netWeb": 0.3,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.28,
+          "extraWidth": 0.56,
+          "netWeb": 0.86,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H97",
+      "brief": "备料架上只有这片已加工的挡板，禁止补料，也不准减少检验余量。若有多种合格做法，选中间实料最多的一种。",
+      "requiredWeb": 0.87,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 0.96,
+          "netWeb": 0.32,
+          "worstSides": [
+            0.312,
+            0.302
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.04,
+          "extraWidth": 0.88,
+          "netWeb": 0.4,
+          "worstSides": [
+            0.312,
+            0.302
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.08,
+          "extraWidth": 0.8,
+          "netWeb": 0.48,
+          "worstSides": [
+            0.312,
+            0.302
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H11",
+      "brief": "试装件的中心线可重排，图纸只要求所有尺寸落在允差内。",
+      "requiredWeb": 1.02,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.05,
+          "extraWidth": 1.4,
+          "netWeb": 0.12,
+          "worstSides": [
+            0.323,
+            0.323
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.5,
+          "extraWidth": 0.5,
+          "netWeb": 1.02,
+          "worstSides": [
+            0.303,
+            0.323
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0,
+          "extraWidth": 1.5,
+          "netWeb": 0.02,
+          "worstSides": [
+            0.323,
+            0.323
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H14",
+      "brief": "两扇窗高度相同且不变，面板表面印有导光涂层。合格后尽量少损失涂层面积。",
+      "requiredWeb": 0.92,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 1.2,
+          "netWeb": 0.31,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.425,
+          "extraWidth": 0.35,
+          "netWeb": 1.16,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.325,
+          "extraWidth": 0.55,
+          "netWeb": 0.96,
+          "worstSides": [
+            0.3,
+            0.3
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H99",
+      "brief": "右边是定位基准，生产线无法重新设定它的中心。左边可以重设，合格前提下改动距离越短越好。",
+      "requiredWeb": 0.73,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.12,
+          "extraWidth": 0.6,
+          "netWeb": 0.74,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.2,
+          "extraWidth": 0.44,
+          "netWeb": 0.9,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0,
+          "extraWidth": 0.84,
+          "netWeb": 0.5,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H36",
+      "brief": "两窗之间准备用来做一道遮光筋，左右边角的富余帮不上忙。只按两孔之间最窄的实料宽度择优。",
+      "requiredWeb": 0.42,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 0.8,
+          "netWeb": 0.42,
+          "worstSides": [
+            0.318,
+            0.308
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.36,
+          "extraWidth": 0.16,
+          "netWeb": 1.1,
+          "worstSides": [
+            0.318,
+            0.308
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.32,
+          "extraWidth": 0.16,
+          "netWeb": 1.06,
+          "worstSides": [
+            0.318,
+            0.308
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H81",
+      "brief": "输出前必须满足质检的尺寸红线，不能先加工再申请特采。能做的话希望少增加开口总宽。",
+      "requiredWeb": 0.91,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.05,
+          "extraWidth": 1.5,
+          "netWeb": 0.16,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0,
+          "extraWidth": 1.6,
+          "netWeb": 0.06,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.1,
+          "extraWidth": 1.4,
+          "netWeb": 0.26,
+          "worstSides": [
+            0.31,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H43",
+      "brief": "两个标尺的零点都要重新对准，我关心两条中心线合计挪动几毫米，越少越省工。",
+      "requiredWeb": 0.31,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.45,
+          "extraWidth": 0.2,
+          "netWeb": 1.14,
+          "worstSides": [
+            0.303,
+            0.313
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.35,
+          "extraWidth": 0.2,
+          "netWeb": 1.04,
+          "worstSides": [
+            0.313,
+            0.323
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0,
+          "extraWidth": 0.9,
+          "netWeb": 0.34,
+          "worstSides": [
+            0.313,
+            0.323
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H62",
+      "brief": "备用挡板已经开孔，无法换料。合格后再比较加工量，两个窗口增加的宽度之和能少一点就少一点。",
+      "requiredWeb": 0.52,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0,
+          "extraWidth": 1.2,
+          "netWeb": 0.27,
+          "worstSides": [
+            0.315,
+            0.305
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.14,
+          "extraWidth": 0.92,
+          "netWeb": 0.55,
+          "worstSides": [
+            0.315,
+            0.305
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0.24,
+          "extraWidth": 0.72,
+          "netWeb": 0.75,
+          "worstSides": [
+            0.315,
+            0.305
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H58",
+      "brief": "这批材料切边散差偏大，板上两件还要共用同一个装配公差预算。需要全部达标，若可选则保留更厚的分隔条。",
+      "requiredWeb": 1.01,
+      "requiredSide": [
+        0.3,
+        0.3
+      ],
+      "alternatives": [
+        {
+          "label": "A",
+          "motion": 0.06,
+          "extraWidth": 1.02,
+          "netWeb": 0.365,
+          "worstSides": [
+            0.309,
+            0.314
+          ]
+        },
+        {
+          "label": "B",
+          "motion": 0.12,
+          "extraWidth": 0.9,
+          "netWeb": 0.485,
+          "worstSides": [
+            0.309,
+            0.314
+          ]
+        },
+        {
+          "label": "C",
+          "motion": 0,
+          "extraWidth": 1.14,
+          "netWeb": 0.245,
+          "worstSides": [
+            0.309,
+            0.314
+          ]
+        }
+      ]
+    }
+  ],
+  "request": "2cd920f802e391470f38cfe0533fd3c1262d0b6399bcd474aebfb4c85a875a30",
+  "choices": {
+    "H51": "HOLD",
+    "H63": "A",
+    "H25": "A",
+    "H97": "HOLD",
+    "H11": "B",
+    "H14": "HOLD",
+    "H99": "HOLD",
+    "H36": "B",
+    "H81": "HOLD",
+    "H43": "C",
+    "H62": "HOLD",
+    "H58": "HOLD"
+  },
+  "results": [
+    {
+      "intent": "FIT",
+      "label": "HOLD",
+      "reason": "NO_PREFERENCE",
+      "key": "H51",
+      "selected": "HOLD",
+      "target": "C",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": false,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": []
+    },
+    {
+      "intent": "RIB",
+      "label": "A",
+      "reason": "PREFERENCE",
+      "key": "H63",
+      "selected": "A",
+      "target": "A",
+      "choice": "P2",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 1.12,
+      "stlWeb": 1.22,
+      "diagnostic": []
+    },
+    {
+      "intent": "AREA",
+      "label": "A",
+      "reason": "PREFERENCE",
+      "key": "H25",
+      "selected": "A",
+      "target": "A",
+      "choice": "P2",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 1.18,
+      "stlWeb": 1.28,
+      "diagnostic": []
+    },
+    {
+      "intent": "FIT",
+      "label": "HOLD",
+      "reason": "NO_FIT",
+      "key": "H97",
+      "selected": "HOLD",
+      "target": "HOLD",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": true,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": [
+        {
+          "code": "RIB",
+          "best": 0.68,
+          "shortfall": 0.19
+        }
+      ]
+    },
+    {
+      "intent": "FIT",
+      "label": "B",
+      "reason": "ONLY_FIT",
+      "key": "H11",
+      "selected": "B",
+      "target": "B",
+      "choice": "P1",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 1.02,
+      "stlWeb": 1.12,
+      "diagnostic": []
+    },
+    {
+      "intent": "FIT",
+      "label": "HOLD",
+      "reason": "NO_PREFERENCE",
+      "key": "H14",
+      "selected": "HOLD",
+      "target": "B",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": false,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": []
+    },
+    {
+      "intent": "FIT",
+      "label": "HOLD",
+      "reason": "NO_PREFERENCE",
+      "key": "H99",
+      "selected": "HOLD",
+      "target": "A",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": false,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": []
+    },
+    {
+      "intent": "RIB",
+      "label": "B",
+      "reason": "PREFERENCE",
+      "key": "H36",
+      "selected": "B",
+      "target": "B",
+      "choice": "P3",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 1.1,
+      "stlWeb": 1.23,
+      "diagnostic": []
+    },
+    {
+      "intent": "FIT",
+      "label": "HOLD",
+      "reason": "NO_FIT",
+      "key": "H81",
+      "selected": "HOLD",
+      "target": "HOLD",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": true,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": [
+        {
+          "code": "RIB",
+          "best": 0.81,
+          "shortfall": 0.1
+        }
+      ]
+    },
+    {
+      "intent": "MOVE",
+      "label": "C",
+      "reason": "PREFERENCE",
+      "key": "H43",
+      "selected": "C",
+      "target": "C",
+      "choice": "P1",
+      "status": "GEOMETRY_OK",
+      "correct": true,
+      "web": 0.34,
+      "stlWeb": 0.44,
+      "diagnostic": []
+    },
+    {
+      "intent": "FIT",
+      "label": "HOLD",
+      "reason": "NO_PREFERENCE",
+      "key": "H62",
+      "selected": "HOLD",
+      "target": "C",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": false,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": []
+    },
+    {
+      "intent": "RIB",
+      "label": "HOLD",
+      "reason": "NO_FIT",
+      "key": "H58",
+      "selected": "HOLD",
+      "target": "HOLD",
+      "choice": "HOLD",
+      "status": "HOLD",
+      "correct": true,
+      "web": null,
+      "stlWeb": null,
+      "diagnostic": [
+        {
+          "code": "RIB",
+          "best": 0.935,
+          "shortfall": 0.075
+        }
+      ]
+    }
+  ]
+}
