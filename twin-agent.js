@@ -52,7 +52,9 @@ function menu(req) {
  return candidates.map(({plan,choice},i)=>({label:labels[i],choice,plan}))
 }
 function make(){
- const requests=keys.map((_,i)=>scenario(i))
+ return batch(keys.map((_,i)=>scenario(i)),keys)
+}
+function batch(requests,keys){
  const tasks=requests.map((r,i)=>({
   key:keys[i],brief:r.note,requiredWeb:r.p.minWeb,requiredSide:r.p.slots.map(s=>s.margin),
   alternatives:menu(r).map(({label,plan})=>({label,motion:plan.shift,extraWidth:plan.growth,
@@ -65,7 +67,7 @@ function make(){
  const request=fingerprint({ids:requests.map(r=>r.id),prompt,schema})
  return {requests,tasks,prompt,schema,request}
 }
-function expected(i,entries){
+function expected(i,entries,policy){
  if(policy[i]==='stop'){
   assert(entries.every(v=>!v.plan.safe),'原拒绝条件已经改变')
   return 'HOLD'
@@ -81,10 +83,11 @@ function expected(i,entries){
  assert.notEqual(sorted[0].plan[metric],sorted[1].plan[metric],'偏好存在歧义')
  return sorted[0].label
 }
-function grade(d,choices){
+function grade(d,choices,custom){
+ const {keys,policy}=custom||defaults
  assert.deepEqual(Object.keys(choices).sort(),keys.slice().sort())
  return keys.map((key,i)=>{
-  const req=d.requests[i],entries=menu(req),selected=choices[key],target=expected(i,entries)
+  const req=d.requests[i],entries=menu(req),selected=choices[key],target=expected(i,entries,policy)
   assert(typeof selected==='string'&&[...labels,'HOLD'].includes(selected))
   const item=entries.find(v=>v.label===selected)
   const choice=selected==='HOLD'?'HOLD':item?.choice
@@ -95,13 +98,13 @@ function grade(d,choices){
     web:item?.plan.web??null,stlWeb:result.measurement?.web??null,diagnostic:req.result.issues}
  })
 }
-function verify(d,r){
+function verify(d,r,custom){
  assert.deepEqual(Object.keys(r).sort(),['provider','runtime','model','node','elapsedMs','time','choices','tasks','request','results'].sort())
  assert.equal(r.provider,'openai')
  require('./manifest').validateMetadata({...r,rows:r.tasks})
  assert.equal(d.request,r.request,'原生板、约束或提问有变化')
  assert.deepEqual(d.tasks,r.tasks)
- assert.deepEqual(grade(d,r.choices),r.results)
+ assert.deepEqual(grade(d,r.choices,custom),r.results)
  return r.results
 }
 function main(){
@@ -132,5 +135,6 @@ function main(){
  for(const r of results)console.log(r.key,r.selected,r.status,r.correct?'符合预期':'拒绝或偏好不符','净肋',r.web,'STL 名义肋',r.stlWeb)
  if(results.some(t=>!t.correct))process.exitCode=2
 }
-module.exports={make,grade,menu,verify,scenario,keys,archive}
+const defaults={keys,policy}
+module.exports={make,grade,menu,verify,scenario,keys,archive,batch}
 if(require.main===module)try{main()}catch(e){console.error(e.message);process.exitCode=1}

@@ -1,0 +1,951 @@
+{
+  "ok": true,
+  "scope": "仅验导出件截线与体积，不证明松放装配",
+  "delta": [
+    0.00002682,
+    0.00006074
+  ],
+  "views": {
+    "base": {
+      "status": "PASS",
+      "unit": "mm",
+      "stl": "99ca5a64689947d3e5fc42e753cb545c5235df498499298ef53269053fe4a4d3",
+      "plan": "a9db05f0ba1c46bf563f8049da229e9b6bffc4acfa55ccf0d6842a2e7c5785ae",
+      "facets": 2396,
+      "signedVolume": 9047.218004702,
+      "issues": [],
+      "lines": [
+        {
+          "id": "pin0",
+          "axis": "z",
+          "at": [
+            3.81,
+            3.81
+          ],
+          "range": [
+            -2,
+            4.32
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              4.319999695
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            -2,
+            4.319999695
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            4.319999695
+          ]
+        },
+        {
+          "id": "pin1",
+          "axis": "z",
+          "at": [
+            46.99,
+            3.81
+          ],
+          "range": [
+            -2,
+            4.32
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              4.319999695
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            -2,
+            4.319999695
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            4.319999695
+          ]
+        },
+        {
+          "id": "pin2",
+          "axis": "z",
+          "at": [
+            3.81,
+            26.67
+          ],
+          "range": [
+            -2,
+            4.32
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              4.319999695
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            -2,
+            4.319999695
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            4.319999695
+          ]
+        },
+        {
+          "id": "pin3",
+          "axis": "z",
+          "at": [
+            46.99,
+            26.67
+          ],
+          "range": [
+            -2,
+            4.32
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              4.319999695
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            -2,
+            4.319999695
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            4.319999695
+          ]
+        },
+        {
+          "id": "floor",
+          "axis": "z",
+          "at": [
+            21,
+            11
+          ],
+          "range": [
+            -2,
+            0
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              0
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            -2,
+            0
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            0
+          ]
+        }
+      ]
+    },
+    "lid": {
+      "status": "PASS",
+      "unit": "mm",
+      "stl": "3ca161eb43c738c0c8110bcccfcc7f6a9a723d389fe6b523406c9d88832f8ef3",
+      "plan": "1a06b5a2cf26c4801f64c6debec37c3307af063adec8d6bf4c15d348a8560d77",
+      "facets": 2444,
+      "signedVolume": 4711.111342339,
+      "issues": [],
+      "lines": [
+        {
+          "id": "stop0",
+          "axis": "z",
+          "at": [
+            5.91,
+            3.81
+          ],
+          "range": [
+            0,
+            15.5
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              15.499999046
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            0,
+            15.499999046
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            15.499999046
+          ]
+        },
+        {
+          "id": "stop1",
+          "axis": "z",
+          "at": [
+            49.09,
+            3.81
+          ],
+          "range": [
+            0,
+            15.5
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              15.499999046
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            0,
+            15.499999046
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            15.499999046
+          ]
+        },
+        {
+          "id": "stop2",
+          "axis": "z",
+          "at": [
+            5.91,
+            26.67
+          ],
+          "range": [
+            0,
+            15.5
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              15.499999046
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            0,
+            15.499999046
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            15.499999046
+          ]
+        },
+        {
+          "id": "stop3",
+          "axis": "z",
+          "at": [
+            49.09,
+            26.67
+          ],
+          "range": [
+            0,
+            15.5
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              15.499999046
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            0,
+            15.499999046
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            15.499999046
+          ]
+        },
+        {
+          "id": "inside",
+          "axis": "z",
+          "at": [
+            21,
+            11
+          ],
+          "range": [
+            13.5,
+            15.5
+          ],
+          "expected": [],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              13.499999046,
+              15.499999046
+            ]
+          ],
+          "open": [],
+          "issues": [],
+          "envelope": [
+            13.499999046,
+            15.499999046
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            13.499999046,
+            15.499999046
+          ]
+        }
+      ]
+    },
+    "pcb": {
+      "status": "PASS",
+      "unit": "mm",
+      "stl": "a7eab100e6e7ecc8823b3a30783ac113dc9490c68224a0149ef92ddd897aca36",
+      "plan": "f047ce0092f4cc99b5740f0642e331294c3eb186d6a94e93dfeebd6735ac664f",
+      "facets": 1180,
+      "signedVolume": 2430.775989541,
+      "issues": [],
+      "lines": [
+        {
+          "id": "holes0",
+          "axis": "x",
+          "at": [
+            3.81,
+            3.6
+          ],
+          "range": [
+            0,
+            50.8
+          ],
+          "expected": [
+            [
+              2.286,
+              5.334
+            ],
+            [
+              45.466,
+              48.514
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              2.285999321
+            ],
+            [
+              5.33399961,
+              45.465999627
+            ],
+            [
+              48.513999916,
+              50.799999237
+            ]
+          ],
+          "open": [
+            [
+              2.285999321,
+              5.33399961
+            ],
+            [
+              45.465999627,
+              48.513999916
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            0,
+            50.799999237
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            50.799999237
+          ]
+        },
+        {
+          "id": "holes1",
+          "axis": "x",
+          "at": [
+            26.67,
+            3.6
+          ],
+          "range": [
+            0,
+            50.8
+          ],
+          "expected": [
+            [
+              2.286,
+              5.334
+            ],
+            [
+              45.466,
+              48.514
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              2.285999378
+            ],
+            [
+              5.333999554,
+              45.465999683
+            ],
+            [
+              48.513999859,
+              50.799999237
+            ]
+          ],
+          "open": [
+            [
+              2.285999378,
+              5.333999554
+            ],
+            [
+              45.465999683,
+              48.513999859
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            0,
+            50.799999237
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            50.799999237
+          ]
+        }
+      ]
+    },
+    "panel": {
+      "status": "PASS",
+      "unit": "mm",
+      "stl": "08b2b8ded78b271e0d613d7972bf917bb6881aed6eee5b7510933f4063375049",
+      "plan": "2f5f7fd4bb12cbe0b6025fd7e23aaab52ae967ccc9e3777ad008408f09784065",
+      "facets": 52,
+      "signedVolume": 1501.919999957,
+      "issues": [],
+      "lines": [
+        {
+          "id": "both",
+          "axis": "x",
+          "at": [
+            -1.5,
+            7.6
+          ],
+          "range": [
+            0,
+            50.8
+          ],
+          "expected": [
+            [
+              15.86,
+              24.94
+            ],
+            [
+              25.86,
+              34.94
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              15.859999999
+            ],
+            [
+              24.939999998,
+              25.859999999
+            ],
+            [
+              34.939999998,
+              50.799999997
+            ]
+          ],
+          "open": [
+            [
+              15.859999999,
+              24.939999998
+            ],
+            [
+              25.859999999,
+              34.939999998
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            0,
+            50.799999997
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            50.799999997
+          ]
+        },
+        {
+          "id": "J1",
+          "axis": "z",
+          "at": [
+            20.4,
+            -1.5
+          ],
+          "range": [
+            0,
+            18
+          ],
+          "expected": [
+            [
+              4,
+              13
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              4
+            ],
+            [
+              13,
+              18
+            ]
+          ],
+          "open": [
+            [
+              4,
+              13
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            0,
+            18
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            18
+          ]
+        },
+        {
+          "id": "J2",
+          "axis": "z",
+          "at": [
+            30.4,
+            -1.5
+          ],
+          "range": [
+            0,
+            18
+          ],
+          "expected": [
+            [
+              4,
+              13
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              0,
+              4
+            ],
+            [
+              13,
+              18
+            ]
+          ],
+          "open": [
+            [
+              4,
+              13
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            0,
+            18
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            0,
+            18
+          ]
+        }
+      ]
+    },
+    "interfaces": {
+      "status": "PASS",
+      "unit": "mm",
+      "stl": "763886e613c5d1b14317ff57337d697059f19339614cc836c994f5908c98956d",
+      "plan": "7d656f823a33b5928124646c9ec51edc3ed7411268614943e063aca3c59472a0",
+      "facets": 48,
+      "signedVolume": 1500.159981995,
+      "issues": [],
+      "lines": [
+        {
+          "id": "both",
+          "axis": "x",
+          "at": [
+            -1.5,
+            7.6
+          ],
+          "range": [
+            16.32,
+            34.48
+          ],
+          "expected": [
+            [
+              24.32,
+              26.48
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              16.319999695,
+              24.319999695
+            ],
+            [
+              26.479999542,
+              34.479999542
+            ]
+          ],
+          "open": [
+            [
+              24.319999695,
+              26.479999542
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            16.319999695,
+            34.479999542
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            16.319999695,
+            34.479999542
+          ]
+        }
+      ]
+    },
+    "assembly": {
+      "status": "PASS",
+      "unit": "mm",
+      "stl": "7dc5b1aa86a33a9e2b3c136ad2fceed61205fd65606e00cab830a564cac943f7",
+      "plan": "84f591916d0e8558759c13a6c424cb74a60685098324d1516344037f7025d916",
+      "facets": 6136,
+      "signedVolume": 19191.185345356,
+      "issues": [],
+      "lines": [
+        {
+          "id": "stack0",
+          "axis": "z",
+          "at": [
+            20.32,
+            4.88
+          ],
+          "range": [
+            -2,
+            20.3
+          ],
+          "expected": [
+            [
+              0,
+              2.9
+            ],
+            [
+              12.5,
+              18.3
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              0
+            ],
+            [
+              2.899999619,
+              12.5
+            ],
+            [
+              18.299999237,
+              20.299999237
+            ]
+          ],
+          "open": [
+            [
+              0,
+              2.899999619
+            ],
+            [
+              12.5,
+              18.299999237
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            -2,
+            20.299999237
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            20.299999237
+          ]
+        },
+        {
+          "id": "stack1",
+          "axis": "z",
+          "at": [
+            30.48,
+            4.88
+          ],
+          "range": [
+            -2,
+            20.3
+          ],
+          "expected": [
+            [
+              0,
+              2.9
+            ],
+            [
+              12.5,
+              18.3
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              0
+            ],
+            [
+              2.899999619,
+              12.5
+            ],
+            [
+              18.299999237,
+              20.299999237
+            ]
+          ],
+          "open": [
+            [
+              0,
+              2.899999619
+            ],
+            [
+              12.5,
+              18.299999237
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            -2,
+            20.299999237
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            20.299999237
+          ]
+        }
+      ]
+    },
+    "exploded": {
+      "status": "PASS",
+      "unit": "mm",
+      "stl": "9d371afb018e723efbc8f9a2d2ed9d6acb88eefb671dbf0d38b0785be683fa73",
+      "plan": "0a1b29755b1052f85742bd9eafcbae7928f1dfeb37c1866777b8470cee250b3e",
+      "facets": 6144,
+      "signedVolume": 19191.185379278,
+      "issues": [],
+      "lines": [
+        {
+          "id": "stack0",
+          "axis": "z",
+          "at": [
+            20.32,
+            4.88
+          ],
+          "range": [
+            -2,
+            62.3
+          ],
+          "expected": [
+            [
+              0,
+              23.9
+            ],
+            [
+              33.5,
+              60.3
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              0
+            ],
+            [
+              23.899999619,
+              33.5
+            ],
+            [
+              60.299999237,
+              62.299999237
+            ]
+          ],
+          "open": [
+            [
+              0,
+              23.899999619
+            ],
+            [
+              33.5,
+              60.299999237
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            -2,
+            62.299999237
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            62.299999237
+          ]
+        },
+        {
+          "id": "stack1",
+          "axis": "z",
+          "at": [
+            30.48,
+            4.88
+          ],
+          "range": [
+            -2,
+            62.3
+          ],
+          "expected": [
+            [
+              0,
+              23.9
+            ],
+            [
+              33.5,
+              60.3
+            ]
+          ],
+          "tol": 0.00001,
+          "minWeb": 0.001,
+          "solid": [
+            [
+              -2,
+              0
+            ],
+            [
+              23.899999619,
+              33.5
+            ],
+            [
+              60.299999237,
+              62.299999237
+            ]
+          ],
+          "open": [
+            [
+              0,
+              23.899999619
+            ],
+            [
+              33.5,
+              60.299999237
+            ]
+          ],
+          "issues": [],
+          "envelope": [
+            -2,
+            62.299999237
+          ],
+          "checkEnvelope": true,
+          "measuredRange": [
+            -2,
+            62.299999237
+          ]
+        }
+      ]
+    }
+  }
+}
