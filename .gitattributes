@@ -2,3 +2,5 @@
 *.eprj3 text eol=lf
 *.mp4 binary
 *.bundle binary
+evidence/Twin-P1/*.stl binary
+evidence/Twin-P1/*.scad text eol=lf
