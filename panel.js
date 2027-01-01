@@ -69,25 +69,89 @@ function apply(req,answer) {
  assert.equal(measurement.webRaw,Math.fround(innerB/2000)-Math.fround(innerA/2000),'中肋反读结果偏离')
  return {choice,status:'GEOMETRY_OK',revised,spec,measurement,assets}
 }
+// lstat also sees dangling links. Keep inode identities so an aborted run
+// never recursively removes a directory or unlinks another run's files.
+const stat=name=>fs.lstatSync(name,{bigint:true,throwIfNoEntry:false})
+const same=(a,b)=>!!a&&!!b&&a.dev===b.dev&&a.ino===b.ino&&a.birthtimeNs===b.birthtimeNs
+function discard(dir,owner,files){
+ if(!same(owner,stat(dir)))return
+ for(const [name,id] of files){
+  const dest=path.join(dir,name)
+  if(same(owner,stat(dir))&&same(id,stat(dest)))fs.unlinkSync(dest)
+ }
+ if(same(owner,stat(dir))&&!fs.readdirSync(dir).length)fs.rmdirSync(dir)
+}
+function vacant(dir){
+ assert(!stat(dir),'请指定未存在的输出目录')
+}
+function publish(stage,dir,files){
+ vacant(dir)
+ if(process.platform==='win32'){
+  // Windows refuses an existing destination directory, even an empty one.
+  fs.renameSync(stage,dir)
+  return
+ }
+ // POSIX rename can silently replace an empty directory. Reserve exclusively,
+ // then link complete files without replacement, with review.json committed last.
+ fs.mkdirSync(dir,{mode:0o700})
+ const owner=stat(dir),linked=new Map()
+ assert(owner?.isDirectory(),'输出目录已被替换')
+ try{
+  for(const [name,id] of files){
+   assert(same(owner,stat(dir)),'输出目录已被替换')
+   fs.linkSync(path.join(stage,name),path.join(dir,name))
+   linked.set(name,id)
+  }
+ }catch(e){
+  discard(dir,owner,linked)
+  throw e
+ }
+}
 function materialize(read,answer,dir,extra={}){
- assert(dir&&!fs.existsSync(dir),'请指定未存在的输出目录')
+ assert(typeof dir==='string'&&dir,'请指定未存在的输出目录')
+ dir=path.resolve(dir)
+ vacant(dir)
  const req=read()
  const {assets,...result}=apply(req,answer)
  assert.equal(req.id,read().id,'输出前输入已发生变化')
- const save=(n,x)=>fs.writeFileSync(path.join(dir,n),x,{flag:'wx'})
- fs.mkdirSync(dir)
+ const data=new Map()
  if(assets){
-  save('panel.stl',assets.stl)
-  save('panel.svg',assets.svg)
-  save('panel.scad',assets.scad)
-  save('revised.json',json(result.revised))
-  const verified=mesh.inspect(fs.readFileSync(path.join(dir,'panel.stl')),result.spec)
-  assert.deepEqual(verified,result.measurement,'STL 回读与生成结果不一致')
-  assert.deepEqual(load(path.join(dir,'revised.json')),result.revised)
+  data.set('panel.stl',assets.stl)
+  data.set('panel.svg',assets.svg)
+  data.set('panel.scad',assets.scad)
+  data.set('revised.json',json(result.revised))
  }
- assert.equal(req.id,read().id,'写出期间输入已改变，未签出复核记录')
- save('review.json',json({req,result,extra}))
- return result
+ data.set('review.json',json({req,result,extra}))
+ const stage=fs.mkdtempSync(path.join(path.dirname(dir),'.twin-'))
+ const owner=stat(stage),files=new Map()
+ const check=()=>assert(owner?.isDirectory()&&same(owner,stat(stage)),'暂存目录已被替换')
+ try{
+  for(const [name,content] of data){
+   check()
+   const fd=fs.openSync(path.join(stage,name),'wx')
+   try{
+    files.set(name,fs.fstatSync(fd,{bigint:true}))
+    fs.writeFileSync(fd,content)
+   }finally{fs.closeSync(fd)}
+  }
+  if(assets){
+   check()
+   const verified=mesh.inspect(fs.readFileSync(path.join(stage,'panel.stl')),result.spec)
+   assert.deepEqual(verified,result.measurement,'STL 回读与生成结果不一致')
+   assert.deepEqual(load(path.join(stage,'revised.json')),result.revised)
+  }
+  assert.equal(req.id,read().id,'写出期间输入已改变，未签出复核记录')
+  check()
+  assert.equal(fs.readdirSync(stage).length,files.size,'暂存目录含意外文件')
+  for(const [name,id] of files){
+   const file=path.join(stage,name)
+   assert(same(id,stat(file))&&fs.readFileSync(file).equals(Buffer.from(data.get(name))),'暂存内容已改变')
+  }
+  publish(stage,dir,files)
+  return result
+ }finally{
+  discard(stage,owner,files)
+ }
 }
 function main(){
  const [mode,cfg,note,decision,...tail]=process.argv.slice(2)

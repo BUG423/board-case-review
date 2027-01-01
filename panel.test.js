@@ -73,6 +73,118 @@ test('无解时只留审查记录，拒绝输出任何板壳修订',t=>{
   assert.deepEqual(fs.readdirSync(out),['review.json'])
  }
 })
+test('第三次读取发生变化时不留下旧量规、审查记录或暂存目录',t=>{
+ const f=temporary(t),r=scenario(0),other=scenario(1)
+ for(const choice of ['P1','HOLD']){
+  let reads=0
+  const read=()=>++reads===3?other:r
+  assert.throws(()=>materialize(read,decision(r,choice),f('结果')),/写出期间输入已改变/)
+  assert.equal(reads,3)
+  assert.deepEqual(fs.readdirSync(f('')),[])
+ }
+})
+test('拒绝已有目录、文件、链接及断链，保留原内容',t=>{
+ const f=temporary(t),r=scenario(0)
+ fs.mkdirSync(f('empty'))
+ fs.writeFileSync(f('existing'),'original')
+ fs.symlinkSync(f('empty'),f('link'),'junction')
+ fs.symlinkSync(f('missing'),f('broken'),'junction')
+ for(const name of ['empty','existing','link','broken']){
+  assert.throws(()=>materialize(()=>r,decision(r),f(name)),/未存在的输出目录/)
+ }
+ assert.deepEqual(fs.readdirSync(f('empty')),[])
+ assert.equal(fs.readFileSync(f('existing'),'utf8'),'original')
+ for(const name of ['link','broken'])assert(fs.lstatSync(f(name)).isSymbolicLink())
+})
+test('发布前出现的空目录与链接不会被替换或误删',t=>{
+ const f=temporary(t),r=scenario(0)
+ fs.mkdirSync(f('target'))
+ for(const name of ['empty','link']){
+  let reads=0
+  const read=()=>{
+   if(++reads===3){
+    if(name==='empty')fs.mkdirSync(f(name))
+    else fs.symlinkSync(f('target'),f(name),'junction')
+   }
+   return r
+  }
+  assert.throws(()=>materialize(read,decision(r),f(name)),/未存在的输出目录/)
+ }
+ assert.deepEqual(fs.readdirSync(f('empty')),[])
+ assert.deepEqual(fs.readdirSync(f('target')),[])
+ assert(fs.lstatSync(f('link')).isSymbolicLink())
+ assert.deepEqual(fs.readdirSync(f('')).sort(),['empty','link','target'])
+})
+test('最后一次空闲检查之后也不能覆盖突然出现的空目录',t=>{
+ const f=temporary(t),r=scenario(0),dir=f('late')
+ const method=process.platform==='win32'?'renameSync':'mkdirSync'
+ const original=fs[method],mkdir=fs.mkdirSync
+ t.mock.method(fs,method,(...args)=>{
+  if(args[method==='renameSync'?1:0]===dir)mkdir(dir)
+  return original(...args)
+ })
+ assert.throws(()=>materialize(()=>r,decision(r),dir))
+ assert.deepEqual(fs.readdirSync(dir),[])
+ assert.deepEqual(fs.readdirSync(f('')),['late'])
+})
+test('暂存被移走再放入同名目录，退出时保留别人的文件',t=>{
+ const f=temporary(t),r=scenario(0)
+ let reads=0,stage
+ const read=()=>{
+  if(++reads===3){
+   stage=f(fs.readdirSync(f(''))[0])
+   fs.renameSync(stage,f('moved'))
+   fs.mkdirSync(stage)
+   fs.writeFileSync(path.join(stage,'review.json'),'unrelated')
+  }
+  return r
+ }
+ assert.throws(()=>materialize(read,decision(r),f('final')),/暂存目录已被替换/)
+ assert(!fs.existsSync(f('final')))
+ assert.equal(fs.readFileSync(path.join(stage,'review.json'),'utf8'),'unrelated')
+})
+test('暂存文件同名替换时拒绝发布，清理只针对原文件',t=>{
+ const f=temporary(t),r=scenario(0)
+ let reads=0,stage
+ const read=()=>{
+  if(++reads===3){
+   stage=f(fs.readdirSync(f(''))[0])
+   const file=path.join(stage,'panel.svg')
+   fs.renameSync(file,f('moved'))
+   fs.writeFileSync(file,'unrelated')
+  }
+  return r
+ }
+ assert.throws(()=>materialize(read,decision(r),f('final')),/暂存内容已改变/)
+ assert(!fs.existsSync(f('final')))
+ assert.deepEqual(fs.readdirSync(stage),['panel.svg'])
+ assert.equal(fs.readFileSync(path.join(stage,'panel.svg'),'utf8'),'unrelated')
+})
+test('文件写入中断时清除本次半成品，复核记录不能先发布',t=>{
+ const f=temporary(t),r=scenario(0),write=fs.writeFileSync
+ let n=0
+ t.mock.method(fs,'writeFileSync',(fd,content)=>{
+  if(++n===3){
+   assert(!fs.existsSync(f('final')))
+   write(fd,'partial')
+   throw Error('模拟中断')
+  }
+  return write(fd,content)
+ })
+ assert.throws(()=>materialize(()=>r,decision(r),f('final')),/模拟中断/)
+ assert.deepEqual(fs.readdirSync(f('')),[])
+})
+if(process.platform!=='win32')test('链接发布中断时撤回自己已写文件，保留外部文件',t=>{
+ const f=temporary(t),r=scenario(0),link=fs.linkSync
+ t.mock.method(fs,'linkSync',(source,dest)=>{
+  if(path.basename(dest)==='panel.svg')fs.writeFileSync(dest,'unrelated',{flag:'wx'})
+  return link(source,dest)
+ })
+ assert.throws(()=>materialize(()=>r,decision(r),f('final')),{code:'EEXIST'})
+ assert.deepEqual(fs.readdirSync(f('final')),['panel.svg'])
+ assert.equal(fs.readFileSync(f('final/panel.svg'),'utf8'),'unrelated')
+ assert.deepEqual(fs.readdirSync(f('')),['final'])
+})
 test('8 题 × 4 个可选动作、历史模型记录与固定策略基线',()=>{
  const r=load(archive),d=make()
  assert.equal(verify(d,r).filter(x=>x.correct).length,8)
