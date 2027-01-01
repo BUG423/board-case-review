@@ -14,6 +14,8 @@
 
 [补充目标验收表与命令](twin.md#目标与验收) · [Twin 原生板和 CLI 复核](twin-board.md) · [试装件与截线](twin-carrier.md) · [故障注入](panel-challenge.md)
 
+如需在拿到 P1 样件后逐次记录左右侧隙、中肋和测量不确定度，用 `node twin-measure.js blank ../sample.json` 生成[空白测量表](twin-measure.md)。本次没有实物数据。模拟读数始终单独标记。
+
 ## 首版案例 · 单接口偏心
 
 **窗口比器件宽 1 mm，为什么装配余量仍然不够？**

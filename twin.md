@@ -44,6 +44,7 @@
 |另拟题和固定策略|`node holdout-run.js replay` 与 `node holdout-baseline.js`|一次 12/12，四个按尺寸排序的固定策略为 8、7、9、9|
 |不同本机模型的分歧|`node twin-consensus.js`|只在 2 道可行题上给出一致建议，另 7 道保留分歧，3 道无解|
 |界面和导出|`node --test twin-view.test.js explosion.test.js panel.test.js`|复算各回放，失效决策或内部异常不能继续拿到旧文件|
+|试装后如何验|`node --test twin-measure.test.js`|空表、缺测、模拟和卡边读数都不能得到样件通过结论。另见[三次复装测量法](twin-measure.md)|
 
 ## 模型具体做了哪一步
 
