@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title detail">
+<title id="title">Twin 双接口原生教学板</title>
+<desc id="detail">顶视图。两只分压电阻，四个安装孔，九个焊盘，十六根顶层直线。两接口相距 10.16 mm。铜线按网络区分颜色。原生数据经嘉立创专业版重新读取。</desc>
+<rect width="1200" height="790" rx="20" fill="#f1f6fa"/>
+<path d="M0 20Q0 0 20 0H1180Q1200 0 1200 20V128H0Z" fill="#0d273b"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, Arial, sans-serif">
+<text x="46" y="59" font-size="36" fill="#f5fcff" font-weight="700" text-anchor="start">TWIN   /   双接口教学板</text>
+<text x="48" y="100" font-size="19" fill="#bad7e9" font-weight="500" text-anchor="start">原生坐标重绘  ·  顶层铜线按网络着色  ·  单位 mm</text>
+<path d="M817 94 h25" stroke="#ffb967" stroke-width="8" stroke-linecap="round"/><text x="851" y="101" font-size="18" fill="#e6f6ff" font-weight="600" text-anchor="start">VIN</text><path d="M929 94 h25" stroke="#89e0ff" stroke-width="8" stroke-linecap="round"/><text x="963" y="101" font-size="18" fill="#e6f6ff" font-weight="600" text-anchor="start">TAP</text><path d="M1040 94 h25" stroke="#59e0bf" stroke-width="8" stroke-linecap="round"/><text x="1074" y="101" font-size="18" fill="#e6f6ff" font-weight="600" text-anchor="start">GND</text>
+<text x="442" y="166" font-size="22" fill="#28495e" font-weight="650" text-anchor="middle">50.80</text>
+<path d="M72 175V153M72 158H389M495 158H812M812 153V175M60 185H39M44 185V363M44 451V629M39 629H60" fill="none" stroke="#648194" stroke-width="1.5"/>
+<g transform="rotate(-90,49,407)"><text x="49" y="415" font-size="22" fill="#28495e" font-weight="650" text-anchor="middle">30.48</text></g>
+<g transform="translate(72 185) scale(.37)">
+<rect width="2000" height="1200" fill="#103c41" stroke="#0a2833" stroke-width="4"/>
+<g transform="translate(150 1050)"><circle r="90" fill="none" stroke="#d4edee" stroke-width="6"/><circle r="60" fill="#f1f6fa" stroke="#091f2b" stroke-width="4"/></g>
+<g transform="translate(150 150)"><circle r="90" fill="none" stroke="#d4edee" stroke-width="6"/><circle r="60" fill="#f1f6fa" stroke="#091f2b" stroke-width="4"/></g>
+<g transform="translate(1850 1050)"><circle r="90" fill="none" stroke="#d4edee" stroke-width="6"/><circle r="60" fill="#f1f6fa" stroke="#091f2b" stroke-width="4"/></g>
+<g transform="translate(1850 150)"><circle r="90" fill="none" stroke="#d4edee" stroke-width="6"/><circle r="60" fill="#f1f6fa" stroke="#091f2b" stroke-width="4"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1000 790 L1050 790" stroke="#59e0bf" stroke-width="12"/>
+<path d="M1050 790 L1100 840" stroke="#59e0bf" stroke-width="12"/>
+<path d="M1100 840 L1100 1000" stroke="#59e0bf" stroke-width="12"/>
+<path d="M850 1000 L850 940" stroke="#59e0bf" stroke-width="12"/>
+<path d="M850 940 L1000 790" stroke="#59e0bf" stroke-width="12"/>
+<path d="M1000 460 L1000 590" stroke="#89e0ff" stroke-width="12"/>
+<path d="M1000 590 L1200 790" stroke="#89e0ff" stroke-width="12"/>
+<path d="M1200 790 L1200 1000" stroke="#89e0ff" stroke-width="12"/>
+<path d="M1000 260 L1270 260" stroke="#ffb967" stroke-width="12"/>
+<path d="M1270 260 L1450 440" stroke="#ffb967" stroke-width="12"/>
+<path d="M1450 440 L1450 850" stroke="#ffb967" stroke-width="12"/>
+<path d="M1450 850 L1300 1000" stroke="#ffb967" stroke-width="12"/>
+<path d="M600 440 L780 260" stroke="#ffb967" stroke-width="12"/>
+<path d="M600 850 L600 440" stroke="#ffb967" stroke-width="12"/>
+<path d="M750 1000 L600 850" stroke="#ffb967" stroke-width="12"/>
+<path d="M780 260 L1000 260" stroke="#ffb967" stroke-width="12"/></g>
+<path d="M310 125H640M1360 125H1690" stroke="#d4edee" stroke-width="7"/>
+<text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="1000" y="146.7" font-size="62" fill="#d4edee" font-weight="600" text-anchor="middle">TWIN   /   02</text>
+<g transform="translate(800 1000)"><rect x="-145" y="-90" width="290" height="180" rx="12" fill="none" stroke="#d4edee" stroke-width="6"/><path d="M-74 -76h48" stroke="#d4edee" stroke-width="7"/><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="0" y="-139.85" font-size="49" fill="#d4edee" font-weight="600" text-anchor="middle">J1</text><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="0" y="151.55" font-size="33" fill="#d4edee" font-weight="600" text-anchor="middle">VIN   GND</text></g>
+<g transform="translate(1200 1000)"><rect x="-155" y="-90" width="310" height="180" rx="12" fill="none" stroke="#d4edee" stroke-width="6"/><path d="M-124 -76h48" stroke="#d4edee" stroke-width="7"/><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="0" y="-139.85" font-size="49" fill="#d4edee" font-weight="600" text-anchor="middle">J2</text><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="0" y="151.55" font-size="33" fill="#d4edee" font-weight="600" text-anchor="middle">GND   TAP   VIN</text></g>
+<g transform="translate(1000 360)"><rect x="-38" y="-45" width="76" height="90" rx="12" fill="none" stroke="#d4edee" stroke-width="6"/><path d="M0 -70v25 M0 70v-25" stroke="#d4edee" stroke-width="5"/><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="-115" y="15.399999999999999" font-size="44" fill="#d4edee" font-weight="600" text-anchor="middle">R1</text><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="125" y="14" font-size="40" fill="#d4edee" font-weight="600" text-anchor="middle">10K</text></g>
+<g transform="translate(1000 690)"><rect x="-38" y="-45" width="76" height="90" rx="12" fill="none" stroke="#d4edee" stroke-width="6"/><path d="M0 -70v25 M0 70v-25" stroke="#d4edee" stroke-width="5"/><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="-115" y="15.399999999999999" font-size="44" fill="#d4edee" font-weight="600" text-anchor="middle">R2</text><text paint-order="stroke fill" stroke="#103c41" stroke-width="7" stroke-linejoin="round" x="125" y="14" font-size="40" fill="#d4edee" font-weight="600" text-anchor="middle">10K</text></g>
+<g transform="translate(1100 1000)"><circle r="35" stroke="#ffdb91" stroke-width="4" fill="#59e0bf"/><circle r="20" fill="#081924"/></g>
+<g transform="translate(1000 590)"><circle r="29" stroke="#ffdb91" stroke-width="4" fill="#89e0ff"/><circle r="15" fill="#081924"/></g>
+<g transform="translate(1000 260)"><circle r="29" stroke="#ffdb91" stroke-width="4" fill="#ffb967"/><circle r="15" fill="#081924"/></g>
+<g transform="translate(750 1000)"><circle r="35" stroke="#ffdb91" stroke-width="4" fill="#ffb967"/><circle r="20" fill="#081924"/></g>
+<g transform="translate(1000 790)"><circle r="29" stroke="#ffdb91" stroke-width="4" fill="#59e0bf"/><circle r="15" fill="#081924"/></g>
+<g transform="translate(850 1000)"><circle r="35" stroke="#ffdb91" stroke-width="4" fill="#59e0bf"/><circle r="20" fill="#081924"/></g>
+<g transform="translate(1000 460)"><circle r="29" stroke="#ffdb91" stroke-width="4" fill="#89e0ff"/><circle r="15" fill="#081924"/></g>
+<g transform="translate(1200 1000)"><circle r="35" stroke="#ffdb91" stroke-width="4" fill="#89e0ff"/><circle r="20" fill="#081924"/></g>
+<g transform="translate(1300 1000)"><circle r="35" stroke="#ffdb91" stroke-width="4" fill="#ffb967"/><circle r="20" fill="#081924"/></g>
+</g>
+<path d="M368 634V705 M516 634V705 M368 697H516" stroke="#2f6573" stroke-width="1.8" fill="none"/>
+<path d="M368 697l10 -5v10Z M516 697l-10 -5v10Z" fill="#2f6573"/>
+<text x="442" y="681" font-size="24" fill="#116051" font-weight="700" text-anchor="middle">10.16</text>
+<text x="442" y="727" font-size="18" fill="#35576b" font-weight="500" text-anchor="middle">两接口中心的基准间距</text>
+<path d="M843 176V723" stroke="#b8ccd8" stroke-width="1.5"/>
+<g transform="translate(874 183)"><rect x="0" y="0" width="56" height="33" rx="7" fill="#146050"/><text x="28" y="24" font-size="21" fill="#edfffa" font-weight="650" text-anchor="middle">J1</text><text x="70" y="24" font-size="21" fill="#12374b" font-weight="650" text-anchor="start">输入接口</text><text x="0" y="69" font-size="24" fill="#14384f" font-weight="650" text-anchor="start">X 20.32  /  Y 25.40</text><text x="0" y="102" font-size="18" fill="#446275" font-weight="500" text-anchor="start">1 VIN   ·   2 GND</text></g>
+<g transform="translate(874 325)"><rect x="0" y="0" width="56" height="33" rx="7" fill="#146050"/><text x="28" y="24" font-size="21" fill="#edfffa" font-weight="650" text-anchor="middle">J2</text><text x="70" y="24" font-size="21" fill="#12374b" font-weight="650" text-anchor="start">三针接口</text><text x="0" y="69" font-size="24" fill="#14384f" font-weight="650" text-anchor="start">X 30.48  /  Y 25.40</text><text x="0" y="102" font-size="18" fill="#446275" font-weight="500" text-anchor="start">1 GND   ·   2 TAP   ·   3 VIN</text></g>
+<path d="M874 464H1155" stroke="#b8ccd8" stroke-width="1.5"/>
+<text x="874" y="506" font-size="22" fill="#14384f" font-weight="650" text-anchor="start">安装孔与铜线</text>
+<text x="874" y="549" font-size="20" fill="#17374b" font-weight="500" text-anchor="start">4 × Ø 3.048 通孔</text>
+<text x="874" y="588" font-size="20" fill="#17374b" font-weight="500" text-anchor="start">9 个镀通焊盘</text>
+<text x="874" y="627" font-size="20" fill="#17374b" font-weight="500" text-anchor="start">16 段顶层走线</text>
+<text x="874" y="666" font-size="20" fill="#17374b" font-weight="500" text-anchor="start">最小异网铜距 0.762</text>
+<text x="874" y="705" font-size="20" fill="#17374b" font-weight="500" text-anchor="start">变向角均为 45°</text>
+<text x="46" y="769" font-size="17" fill="#526f82" font-weight="500" text-anchor="start">左上为原点，X 向右、Y 向下。丝印示意仅供定位，开窗包络由外部装配约束单独给出。</text>
+</g></svg>

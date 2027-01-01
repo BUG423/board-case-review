@@ -1,0 +1,14 @@
+{
+  "name": "Twin",
+  "content": "Shared-wall aperture demonstrator",
+  "archive": false,
+  "ticket": 2,
+  "g_ticket": 2,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "config": "{\"type\":\"DOCHEAD\",\"ticket\":1}||{\"docType\":\"BOARD\",\"uuid\":\"71ee0000000000000000000000000002\",\"client\":\"71ee000000000000\",\"editVersion\":\"4.1.148\"}|\n{\"type\":\"META\",\"id\":\"META\",\"ticket\":2}||{\"title\":\"Twin\",\"zIndex\":1}|"
+}

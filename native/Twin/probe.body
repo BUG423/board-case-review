@@ -1,0 +1,19 @@
+if(!eda.sys_Environment.isOfflineMode()) throw Error('Expected an offline session')
+const id='71ee0000000000000000000000000001'
+if(!await eda.dmt_Project.waitForReady(undefined,30000))return {pending:'project'}
+const tab=await eda.dmt_EditorControl.openDocument(id)
+if(!tab||!await eda.dmt_EditorControl.waitForDocumentReady(tab,30000))return {pending:'document'}
+if((await eda.dmt_SelectControl.getCurrentDocumentInfo())?.uuid!==id)throw Error('Wrong document')
+const placements=(await eda.pcb_PrimitiveComponent.getAll()).map(p=>[p.getState_Designator(),p.getState_X(),p.getState_Y(),p.getState_Layer(),p.getState_Rotation()]).sort()
+const pads=[]
+for(const owner of await eda.pcb_PrimitiveComponent.getAllPrimitiveId()){
+ for(const p of await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(owner))
+  pads.push([p.getState_PadNumber(),p.getState_Net(),p.getState_X(),p.getState_Y()])
+}
+const holes=(await eda.pcb_PrimitiveFill.getAll(12)).map(p=>p.getState_ComplexPolygon().getSource()).sort()
+const outlines=(await eda.pcb_PrimitivePolyline.getAllPrimitiveId(undefined,11)).length
+const tracks=(await eda.pcb_PrimitiveLine.getAll(undefined,1)).map(l=>[l.getState_Net(),l.getState_StartX(),l.getState_StartY(),l.getState_EndX(),l.getState_EndY(),l.getState_LineWidth()]).sort()
+const result=await eda.pcb_Drc.checkDetailed()
+const {state,totalCount,failedItems,checkedAt}=result
+return {editor:eda.sys_Environment.getEditorCurrentVersion(),placements,pads:pads.sort(),holes,outlines,tracks,
+ drc:state==='passed'&&totalCount===0&&failedItems===0?{state,totalCount,failedItems,checkedAt}:result}
