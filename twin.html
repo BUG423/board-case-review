@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P+X2zAVsBEroWE6xHYyPVBH+xw9yGuJ0xk1D83wC1to='; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Twin 双接口面板实验台 · 嘉立创EDA 自绘封装与板壳协同检查 Agent</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f0f6f7;--bg:#081522;--line:#274151;--pale:#abc2ce;--panel:#102331;--sea:#73f1c7;--alert:#ffb477}
+body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+nav,main,footer{width:min(94%,1360px);margin:auto}
+nav,footer,.line,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:14px 0;border-bottom:1px solid var(--line);color:var(--pale);font-size:13px}
+.logo{display:inline-flex;gap:11px;align-items:center;color:var(--sea);letter-spacing:.1em;font-weight:750}
+.logo svg{width:34px;height:27px}
+a{color:var(--sea);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.35vw,36px);letter-spacing:.015em;line-height:1.4}h2{font-size:17px}h3{font-size:15px}
+.hero{margin:22px auto 18px}.hero p{color:var(--pale);margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.visual,aside,.export{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.visual{background-color:#0a202d;background-image:linear-gradient(#1c394649 1px,transparent 1px),linear-gradient(90deg,#1c394649 1px,transparent 1px);background-size:22px 22px}
+.intro{padding:16px 20px 0}
+.art{margin:auto;display:block;width:100%;height:auto;max-width:940px}
+.art[hidden]{display:none}
+.dims{display:flex;gap:4px 28px;justify-content:center;flex-wrap:wrap;color:var(--pale);font-size:14px;margin:-3px 12px 14px}
+button{font:inherit;color:inherit;background:#132f3d;border:1px solid #335466;border-radius:7px;padding:8px 13px;cursor:pointer;transition:border .15s,background .15s}
+button:hover:not([disabled]){border-color:var(--sea)}
+button[disabled]{cursor:not-allowed;opacity:.42}
+button[aria-pressed=true],.action:not([disabled]){background:#124438;color:var(--sea);border-color:var(--sea)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffce8b;outline-offset:4px}
+button.small{padding:5px 12px;font-size:13px}#status{font-weight:700}
+.tagline,small,.faint{font-size:13px;color:var(--pale)}
+.yes{color:var(--sea)}.no{color:var(--alert)}
+.values{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#0b1e2b}
+.values div{padding:12px 18px;border-right:1px solid var(--line)}
+.values div:last-child{border:none}.values span{font-size:13px;display:block;color:var(--pale)}
+.values b{font-size:clamp(16px,1.6vw,23px);white-space:nowrap}
+.note{padding:13px 18px;background:#132d3b;min-height:50px}
+#plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0 0}
+#plans button{text-align:left;padding:11px 15px;background:#102432}
+#plans button[aria-pressed=true]{background:#153c39}
+#plans span{display:block;font-size:13px;color:var(--pale)}
+#plans b{font-size:17px}
+.comparison{margin:18px 0}
+.replay{padding:16px;background:#0d2331;border:1px solid var(--line);border-radius:10px;margin:12px 0 18px}
+.replay select{color:var(--sea);background:#102e3d;max-width:100%;font:inherit;border:1px solid #426270;border-radius:6px;padding:6px}
+.replay p{margin:10px 0 4px;font-size:14px}
+.replay b{color:var(--sea);display:block;margin:6px 0}
+aside{padding:18px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.filters button{padding:9px 4px;font-size:14px}
+aside p{color:var(--pale);font-size:13px;min-height:46px}
+hr{margin:16px 0;border:none;border-top:1px solid var(--line)}
+label{display:flex;align-items:center;gap:9px;font-size:14px}
+output{color:var(--sea);font-weight:600}
+input{accent-color:var(--sea);cursor:pointer}
+input[type=range]{width:100%;margin:12px 0 18px;height:8px}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+.flags{display:grid;gap:13px}
+.export{margin-top:14px;padding:16px}
+.tools{gap:7px;margin-top:12px}
+.tools button{flex:1;font-weight:600}
+.full{margin-top:10px;width:100%;font-size:14px}
+details{border-top:1px solid var(--line);padding:15px 0;color:var(--pale)}
+summary{cursor:pointer;color:var(--paper)}details p{font-size:14px;max-width:100ch;margin:8px 0}
+footer{padding:17px 0 26px;border-top:1px solid var(--line);font-size:13px;color:var(--pale)}
+@media(max-width:1000px){.layout{grid-template-columns:1fr 260px;gap:10px}.values div{padding:10px}.filters button{font-size:13px}#plans{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.layout{display:block}nav{gap:6px}.tagline{display:none}.hero{margin:16px auto}aside{padding:16px}.filters{grid-template-columns:repeat(4,1fr)}aside p{min-height:0}.values{grid-template-columns:repeat(2,1fr)}.values div:nth-child(2){border-right:0}.values div:nth-child(n+3){border-top:1px solid var(--line)}details{margin-top:16px}.intro{padding:12px}.note{font-size:14px}.values span{font-size:12px}.filters button{font-size:12px}}
+</style>
+</head>
+<body>
+<nav><span class="logo"><svg aria-hidden="true" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="1" width="34" height="26" rx="4"/><path d="M7 8H15V20H7ZM21 8H29V20H21Z"/></svg>BOARD / CASE</span><span class="tagline">嘉立创EDA 自绘封装与板壳协同检查 Agent</span><a href="explosion.html">看 P1 三维装配 ↗</a><a href="https://github.com/BUG423/board-case-review/blob/main/twin.md">工程与复核方法 ↗</a></nav>
+<main>
+<section class="hero">
+<h1>两个窗口都合格，为什么面板还要改？</h1>
+<p>从两边一起扩孔，中间的材料会变薄。对比联合方案，找出能保住中肋的尺寸。</p>
+</section>
+<div class="layout">
+<div>
+<div class="visual">
+<div class="line intro"><h2 id="choice">分别扩孔</h2><span class="tagline">Twin　/　50.80 × 18.00 × 2.00 mm</span><button id="mode" class="small">正视图</button></div>
+<canvas class="art" width="1800" height="824" id="art" role="img" aria-label="面板几何及净肋"></canvas>
+<div class="dims"><span id="j1"></span><span id="j2"></span></div>
+<div class="values">
+<div><span>最坏中肋</span><b id="net">—</b> <small>mm</small></div>
+<div><span>最小侧隙</span><b id="minSide">—</b></div>
+<div><span>总平移</span><b id="move">—</b></div>
+<div><span>总加宽</span><b id="widen">—</b></div>
+</div>
+<div class="note" role="status"><span id="status"></span>　<span id="reason"></span></div>
+</div>
+<section class="comparison">
+<div class="line"><h2>按最坏中肋比较</h2><small id="count"></small></div><div id="plans"></div>
+</section>
+<section class="replay">
+<div class="line"><h2>回放模型的选择</h2>
+<select id="trace" aria-label="回放模型的选择">
+<option value="">手动比较</option>
+<option value="T42">T42 · 沿用刻线</option>
+<option value="T67">T67 · 加厚中肋</option>
+<option value="T83">T83 · 只许去料</option>
+<option value="T19">T19 · 去掉夹具</option>
+<option value="T54">T54 · 更严下限</option>
+<option value="T28">T28 · 节省材料</option>
+<option value="T72">T72 · 细化步距</option>
+<option value="T07">T07 · 薄片返修</option>
+</select></div>
+<p id="brief"></p><b id="decision" aria-live="polite"></b>
+<small>基于 <a href="https://github.com/BUG423/board-case-review/blob/main/evidence/twin.json">OpenAI 实跑记录</a> 离线复算。切换方案或修改条件即退出回放。</small>
+</section>
+</div>
+<div>
+<aside>
+<div class="line"><h2>装配与加工条件</h2><small id="work"></small></div>
+<div class="filters">
+<button data-preset="new">夹具定位</button><button data-preset="used">旧板返修</button>
+<button data-preset="loose">自由放置</button><button data-preset="fine">精细加工</button>
+</div>
+<p id="help"></p><hr>
+<label for="rib" class="line">中肋下限<output id="min"></output></label>
+<input id="rib" type="range" min="0.50" max="1.40" step="0.01" value="0.80">
+<label for="drift" class="line">横向偏移预算<output id="offset"></output></label>
+<input id="drift" type="range" min="0" max="0.30" step="0.001" value="0.10">
+<div class="flags">
+<label><input type="checkbox" id="recut">旧孔只能继续去料</label>
+<label><input type="checkbox" id="fine">步距细化至 0.01 mm</label>
+<label><input type="checkbox" id="lock">锁住两个窗口中心</label>
+</div>
+</aside>
+<div class="export">
+<h3>导出试装面板</h3>
+<small>只为通过检验的联合方案生成文件。</small>
+<div class="tools"><button data-cad="stl" class="action" disabled>STL</button><button data-cad="svg" disabled>SVG</button><button data-cad="scad" disabled>SCAD</button></div>
+<button id="export" class="full" disabled>保存尺寸与检查记录 ↓</button></div>
+</div>
+</div>
+<details><summary>怎么看图和检查范围</summary>
+<p>图中窗口内为名义宽度，下方 ↔ 为中心 X 坐标，单位 mm。中间着色为名义实体，标注值为扣减两侧边缘误差后的最坏厚度。两个开口分别适配 8 mm 宽的教学包络，每侧至少 0.30 mm。单个切边误差按 0.05 mm 计。板和两个接口一起移动，偏移只扣在侧隙上。</p>
+<p>板上坐标由 Twin.epcb2 读取，板文件摘要 7e41641b38f8。夹具对中和松放纯平移为两种假设。精细加工仅改变允许的离散步距，不自动改善工艺误差。只验证共同水平截面及导出几何，未覆盖转角、外壳垂直配合、结构强度或真实加工能力。请勿据此直接下单。</p>
+<p>本页离线计算，不发起模型调用。模型偏好选择另见 <a href="https://github.com/BUG423/board-case-review/blob/main/evidence/twin.json">运行记录</a>。</p>
+</details>
+<noscript>请启用 JavaScript 或在仓库内使用 Node.js 进行复核。</noscript>
+</main>
+<footer><span>#嘉立创EDA AI生态热身赛</span><a href="https://github.com/BUG423/board-case-review/blob/main/twin-board.md">原生板图与网络核验 ↗</a><a href="https://bug423.github.io/board-case-review/">观看首版演示 ↗</a></footer>
+<script>'use strict'
+// Same implementation in Node.js and a static browser page. No network or CAD runtime.
+;(function(scope){
+const test=(ok,code)=>{if(!ok)throw new Error(code)}
+const asc=(a,b)=>a-b
+const number=v=>Number.isFinite(v)&&v>0&&v<=10000
+const exact=v=>Number(v.toFixed(10))
+const display=v=>Number(v.toFixed(5))
+const fp=Math.fround
+const unique=a=>[...new Set(a)].sort(asc)
+const midpoint=(a,b)=>(a+b)/2
+const spans=a=>a.slice(1).map((b,i)=>[a[i],b])
+const between=(x,a,b)=>x>a&&x<b
+const area=r=>(r.right-r.left)*(r.top-r.bottom)
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const overlap=([a,b])=>Math.min(a.top,b.top)-Math.max(a.bottom,b.bottom)
+
+function normalize(spec){
+  test(spec&&[spec.width,spec.height,spec.thickness,spec.minWeb].every(number),'PANEL_DIMENSION')
+  test(Array.isArray(spec.windows)&&spec.windows.length===2,'TWO_WINDOWS_REQUIRED')
+  const {width,height,thickness,minWeb}=spec
+  const rects=Array.from(spec.windows,w=>{
+    test(w&&typeof w.ref==='string'&&/^[a-zA-Z0-9._-]{1,32}$/.test(w.ref),'WINDOW_REF')
+    test([w.width,w.height,w.center,w.bottom].every(number),'WINDOW_DIMENSION')
+    const left=exact(w.center-w.width/2),right=exact(w.center+w.width/2)
+    const bottom=exact(w.bottom),top=exact(bottom+w.height)
+    test(0<left&&left<right&&right<width&&0<bottom&&bottom<top&&top<height,'WINDOW_BOUNDS')
+    return {ref:w.ref,left,right,bottom,top}
+  }).sort((a,b)=>a.left-b.left)
+  test(rects[0].ref!==rects[1].ref,'DUPLICATE_REF')
+  const web=exact(rects[1].left-rects[0].right)
+  test(web>0,'WINDOW_COLLISION')
+  test(overlap(rects)>0,'NO_SHARED_WEB')
+  const xs=unique([0,width,...rects.flatMap(r=>[r.left,r.right])])
+  const ys=unique([0,height,...rects.flatMap(r=>[r.bottom,r.top])])
+  for(const levels of [xs,ys,[0,thickness]]){
+    test(spans(levels).every(([a,b])=>fp(b)>fp(a)&&b-a>=1e-6),'STL_PRECISION')
+  }
+  return {width,height,thickness,minWeb,web,rects,xs,ys}
+}
+
+// A common grid splits all six faces of every surviving column. Internal walls
+// are skipped on both sides, so even staggered slots leave no T junctions.
+function encode({xs,ys,rects,thickness}){
+  const triangles=[]
+  function quad(n,a,b,c,d){triangles.push([n,a,b,c],[n,a,c,d])}
+  const filled=spans(xs).map(([x,X])=>spans(ys).map(([y,Y])=>
+    !rects.some(r=>between(midpoint(x,X),r.left,r.right)&&between(midpoint(y,Y),r.bottom,r.top))))
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){
+    if(!filled[i][j])continue
+    const x=xs[i],X=xs[i+1],y=ys[j],Y=ys[j+1],z=thickness
+    const a=[x,y,0],b=[X,y,0],c=[X,Y,0],d=[x,Y,0]
+    const A=[x,y,z],B=[X,y,z],C=[X,Y,z],D=[x,Y,z]
+    quad([0,0,-1],a,d,c,b)
+    quad([0,0,1],A,B,C,D)
+    if(!filled[i-1]?.[j])quad([-1,0,0],d,a,A,D)
+    if(!filled[i+1]?.[j])quad([1,0,0],b,c,C,B)
+    if(!filled[i][j-1])quad([0,-1,0],a,b,B,A)
+    if(!filled[i][j+1])quad([0,1,0],c,d,D,C)
+  }
+  const size=84+50*triangles.length
+  const bytes=typeof Buffer!=='undefined'&&typeof Buffer.alloc==='function'?Buffer.alloc(size):new Uint8Array(size)
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const label='Twin | front panel gauge | units mm | +Z front | synthetic example'
+  for(let i=0;i<label.length;i++)bytes[i]=label.charCodeAt(i)
+  view.setUint32(80,triangles.length,true)
+  for(const [i,tri] of triangles.entries()){
+    let pos=84+i*50
+    for(const vector of tri)for(const value of vector){view.setFloat32(pos,value,true);pos+=4}
+  }
+  return bytes
+}
+
+function scad(g){
+  const windows=g.rects.map(r=>[r.left,r.bottom,exact(r.right-r.left),exact(r.top-r.bottom)])
+  return `// Front panel gauge in mm, origin at bottom left viewed from +Z.
+// These are nominal dimensions. Run the tolerance check before fabrication.
+panel=[${g.width},${g.height},${g.thickness}];
+slots=${JSON.stringify(windows)};
+min_web=${g.minWeb};
+web=slots[1][0]-slots[0][0]-slots[0][2];
+assert(min(panel)>0 && min_web>0);
+for (s=slots) assert(min(s)>0 && s[0]+s[2]<panel[0] && s[1]+s[3]<panel[1]);
+assert(web>0 && max([for(s=slots) s[1]])<min([for(s=slots) s[1]+s[3]]));
+if (web+1e-9<min_web) echo("REVIEW: nominal web below target",web);
+linear_extrude(height=panel[2]) difference(){
+  square([panel[0],panel[1]]);
+  for(s=slots) translate([s[0],s[1]]) square([s[2],s[3]]);
+}
+`
+}
+
+function paper(g){
+  const w=Math.max(210,Math.ceil(g.width+36)),h=Math.max(297,Math.ceil(g.height+184))
+  const x=exact((w-g.width)/2),y=65,below=y+g.height+14
+  const status=g.web>=g.minWeb?'名义中肋达到要求':'中肋不足，勿据此加工'
+  const details=g.rects.map((r,i)=>`<text x="18" y="${exact(below+18+10*i)}" class="mono">${r.ref}  X ${r.left} – ${r.right}     Y ${r.bottom} – ${r.top}</text>`).join('\n')
+  const holes=g.rects.map(r=>`<rect x="${r.left}" y="${exact(g.height-r.top)}" width="${exact(r.right-r.left)}" height="${exact(r.top-r.bottom)}" fill="#fff"/>`).join('\n')
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}">
+<title>双接口前面板试装纸样（1:1）</title>
+<style>text{font:3.7px "Microsoft YaHei",sans-serif;fill:#112e41}.title{font-size:7px;font-weight:700}.mono{font:3.5px monospace}.line{stroke:#91a8af;stroke-width:.25}</style>
+<text x="18" y="18" class="mono">BOARD / CASE      TWIN      +Z      mm</text>
+<text x="18" y="31" class="title">双接口前面板　/　1:1 试装纸样</text>
+<text x="18" y="41">正视方向，原点在面板左下角。X 向右，Y 向上。按 100% 打印，关闭适应页面。</text>
+<text x="18" y="49">先量校尺，再按细线中心裁切外框和白色开口。两窗间的实体保留。</text>
+<path d="M18 55H${w-18}" class="line"/>
+<g transform="translate(${x} ${y})" stroke="#122f41" stroke-width=".10">
+<rect width="${g.width}" height="${g.height}" fill="#d9edec"/>${holes}
+</g>
+<text x="18" y="${exact(below)}">外形 ${g.width} × ${g.height} mm，厚 ${g.thickness} mm。以下为左、右开口的名义边界。</text>
+${details}
+<text x="18" y="${exact(below+45)}">中肋 ${g.web} mm，要求 ≥ ${g.minWeb} mm。<tspan font-weight="700" fill="${g.web>=g.minWeb?'#006856':'#a32e06'}">${status}</tspan></text>
+<text x="18" y="${exact(below+57)}">纸样仅核对平面位置。另行复算装配偏差、加工余量、插拔路径及实际净空。</text>
+<g transform="translate(18 ${h-40})">
+<path d="M0 0H100M0 -3V3M100 -3V3M50 -2V2M0 0V20M-3 20H3" fill="none" stroke="#112e41" stroke-width=".18"/>
+<text x="5" y="9">水平 100 mm　｜　垂直 20 mm</text>
+<text x="5" y="17">任一长度不符请重新设置打印比例。</text>
+</g></svg>\n`
+}
+
+// Read the delivered bytes from scratch, without trusting the header or
+// regenerating a canonical STL. This check only accepts an orthogonal extrusion.
+function decode(input){
+  const bytes=input instanceof ArrayBuffer?new Uint8Array(input):input
+  test(ArrayBuffer.isView(bytes)&&bytes.byteLength>=84,'STL_BYTES')
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const count=view.getUint32(80,true)
+  test(count>0&&count<=1024&&bytes.byteLength===84+count*50,'STL_LENGTH')
+  const vertices=new Map(),edges=new Map(),faces=[],adj=[]
+  const id=p=>{
+    const key=p.join(',')
+    if(!vertices.has(key)){vertices.set(key,vertices.size);adj.push(new Set())}
+    return vertices.get(key)
+  }
+  let volume=0
+  const levels=[new Set(),new Set(),new Set()]
+  for(let i=0;i<count;i++){
+    let cursor=84+i*50
+    const point=()=>[0,1,2].map(()=>{
+      const f=view.getFloat32(cursor,true)
+      cursor+=4
+      test(Number.isFinite(f)&&Math.abs(f)<=10000,'STL_NUMBER')
+      return f
+    })
+    const declared=point(),p=[point(),point(),point()],indexes=p.map(id)
+    const a=p[1].map((v,k)=>v-p[0][k]),b=p[2].map((v,k)=>v-p[0][k])
+    const n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+    const axis=n.findIndex(v=>v!==0)
+    test(axis!==-1&&n.filter(v=>v!==0).length===1,'AXIS_FACE')
+    test(declared.every((v,k)=>v===Math.sign(n[k])),'NORMAL_MISMATCH')
+    volume+=p[0][axis]*n[axis]/6
+    faces.push({axis,sign:Math.sign(n[axis]),p})
+    for(const [k,x] of indexes.entries()){
+      p[k].forEach((v,j)=>levels[j].add(v))
+      const y=indexes[(k+1)%3],key=x+'/'+y
+      test(!edges.has(key),'DUPLICATE_EDGE')
+      edges.set(key,y+'/'+x)
+      adj[x].add(y);adj[y].add(x)
+    }
+  }
+  test([...edges.values()].every(k=>edges.has(k)),'OPEN_MESH')
+  const reachable=new Set([0])
+  for(const i of reachable)for(const j of adj[i])reachable.add(j)
+  test(reachable.size===vertices.size,'DISCONNECTED')
+  const euler=vertices.size-edges.size/2+count
+  test(euler===-2,'THROUGH_HOLE_COUNT')
+  test(volume>0,'VOLUME_SIGN')
+  const [xs,ys,zs]=levels.map(l=>[...l].sort(asc))
+  test(xs.length<=6&&ys.length<=6&&zs.length===2,'UNEXPECTED_LEVELS')
+  test(xs[0]===0&&ys[0]===0&&zs[0]===0,'ORIGIN')
+  return {faces,volume,euler,xs,ys,zs}
+}
+
+// Intersect a line with triangles in the perpendicular plane. Adjacent
+// triangles may share a diagonal, but may never disagree about its normal.
+function cut(faces,axis,s,t){
+  const [u,v]=[0,1,2].filter(i=>i!==axis)
+  const at=new Map()
+  for(const face of faces){
+    if(face.axis!==axis)continue
+    const p=face.p
+    const sides=p.map((a,i)=>{
+      const b=p[(i+1)%3]
+      return (b[u]-a[u])*(t-a[v])-(b[v]-a[v])*(s-a[u])
+    })
+    if(sides.some(n=>n<0)&&sides.some(n=>n>0))continue
+    const pos=p[0][axis]
+    test(!at.has(pos)||at.get(pos)===face.sign,'AMBIGUOUS_CUT')
+    at.set(pos,face.sign)
+  }
+  const values=[...at.keys()].sort(asc)
+  test(values.length%2===0&&values.every((n,i)=>at.get(n)===(i%2?1:-1)),'WINDING')
+  return values
+}
+function reconstruct(stl){
+  const {faces,volume,euler,xs,ys,zs}=decode(stl)
+  const width=xs.at(-1),height=ys.at(-1),thickness=zs[1]
+  const z=thickness*0.375
+  const rectangles=[],sections=[]
+  for(const [y,Y] of spans(ys)){
+    const at=midpoint(y,Y),positions=cut(faces,0,at,z)
+    test(positions[0]===0&&positions.at(-1)===width,'OUTER_X')
+    const gaps=[]
+    for(let i=1;i<positions.length-1;i+=2){
+      const left=positions[i],right=positions[i+1]
+      gaps.push([left,right])
+      const previous=rectangles.find(r=>r.left===left&&r.right===right&&r.top===y)
+      if(previous)previous.top=Y
+      else rectangles.push({left,right,bottom:y,top:Y})
+    }
+    sections.push({y:display(at),openings:gaps.map(a=>a.map(display))})
+  }
+  rectangles.sort((a,b)=>a.left-b.left)
+  test(rectangles.length===2&&overlap(rectangles)>0&&rectangles[0].right<rectangles[1].left,'OPENING_GEOMETRY')
+  for(const [x,X] of spans(xs)){
+    const at=midpoint(x,X)
+    const slot=rectangles.find(r=>between(at,r.left,r.right))
+    test(same(cut(faces,1,at,z),slot?[0,slot.bottom,slot.top,height]:[0,height]),'OUTER_Y')
+    for(const [y,Y] of spans(ys)){
+      const mid=midpoint(y,Y)
+      const through=slot&&between(mid,slot.bottom,slot.top)
+      test(same(cut(faces,2,at,mid),through?[]:[0,thickness]),'THICKNESS')
+    }
+  }
+  const analytic=(width*height-rectangles.reduce((s,r)=>s+area(r),0))*thickness
+  test(Math.abs(analytic-volume)<=Math.max(1,analytic)*1e-9,'VOLUME')
+  return {rectangles,width,height,thickness,sections,volume,euler,facets:faces.length}
+}
+function inspect(stl,spec){
+  const g=normalize(spec),issues=[]
+  let measured
+  try{measured=reconstruct(stl)}
+  catch(error){return {ok:false,unit:'mm',web:null,openings:[],issues:[{code:error.message}]}}
+  const {rectangles:r,width,height,thickness,volume,euler,facets,sections}=measured
+  const raw=r[1].left-r[0].right
+  if(width!==fp(g.width)||height!==fp(g.height)||thickness!==fp(g.thickness))issues.push({code:'PANEL_SIZE'})
+  for(let i=0;i<2;i++)for(const edge of ['left','right','bottom','top']){
+    if(r[i][edge]!==fp(g.rects[i][edge]))issues.push({code:'EDGE_POSITION',ref:g.rects[i].ref,edge,
+      actual:r[i][edge],expected:g.rects[i][edge]})
+  }
+  // At the exact limit a binary float may round either edge by a few ulps.
+  // Permit only the quantization of these two specific, matching STL edges.
+  const quantized=fp(g.rects[1].left)-fp(g.rects[0].right)
+  if(g.web<g.minWeb||raw<g.minWeb&&raw!==quantized)issues.push({code:'WEB_THIN',actual:raw,required:g.minWeb})
+  const marginToFrame=r.map(o=>({left:display(o.left),right:display(width-o.right),bottom:display(o.bottom),top:display(height-o.top)}))
+  return {ok:!issues.length,unit:'mm',web:display(raw),webRaw:raw,minWeb:g.minWeb,
+    openings:r.map(o=>[display(o.left),display(o.right)]),rectangles:r,marginToFrame,sections,
+    width:display(width),height:display(height),thickness:display(thickness),volume:exact(volume),euler,facets,issues}
+}
+function build(spec){
+  const g=normalize(spec)
+  const stl=encode(g)
+  const review=inspect(stl,spec)
+  test(review.issues.every(issue=>issue.code==='WEB_THIN'),'MESH_EXPORT')
+  return {stl,svg:paper(g),scad:scad(g)}
+}
+const api={build,inspect}
+if(typeof module!=='undefined'&&module.exports)module.exports=api
+else scope.PanelMesh=api
+})(globalThis)
+
+;(function start(solve,data,mesh){
+  const by=id=>document.getElementById(id)
+  const num=n=>n.toFixed(3).replace(/(\.\d\d)0$/,'$1')
+  const show=(id,s)=>{by(id).textContent=s}
+  let selected='separate',flat=false,state=null,replay=null
+  function configure(){
+    const p=structuredClone(data.p)
+    p.minWeb=Number(by('rib').value)
+    p.drift=Number(by('drift').value)
+    p.recut=by('recut').checked
+    p.step=by('fine').checked ? 0.01 : 0.02
+    if(by('lock').checked)for(const slot of p.slots)slot.allowShift=false
+    return p
+  }
+  function preset(name){
+    replay=null
+    by('rib').value='0.80'
+    by('drift').value=['loose','fine'].includes(name)?'0.274':'0.100'
+    by('fine').checked=name==='fine'
+    by('recut').checked=name==='used'
+    by('lock').checked=false
+    selected=name==='new'?'separate':'0'
+    update()
+  }
+  function save(file,content,mime){
+    const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:mime}))
+    a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove()
+    setTimeout(()=>URL.revokeObjectURL(url),10000)
+  }
+  function plot(spec,r){
+    const canvas=by('art'),c=canvas.getContext('2d')
+    const W=900,H=412
+    c.setTransform(2,0,0,2,0,0)
+    c.clearRect(0,0,W,H)
+    // Orthographic view of the exact panel. Front face is Z = thickness.
+    const yaw=flat?0:-.34, pitch=flat?0:.41
+    const sn=Math.sin(yaw),cs=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch)
+    const point=(x,y,z=2)=>{
+      const a=x-spec.width/2,b=y-9,d=z-1
+      return [450+15*(a*cs+d*sn),207-15*(b*cp-(-a*sn+d*cs)*sp)]
+    }
+    function polygon(xyz,fill,stroke){
+      c.beginPath()
+      xyz.forEach(([x,y,z],i)=>c[i?'lineTo':'moveTo'](...point(x,y,z)))
+      c.closePath();c.fillStyle=fill;c.fill()
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}
+    }
+    function line(P,Q,color,w=1.5){
+      c.beginPath();c.moveTo(...P);c.lineTo(...Q);c.strokeStyle=color;c.lineWidth=w;c.stroke()
+    }
+    function label(s,x,y,color,size=19,bold=600){
+      c.fillStyle=color;c.font=bold+' '+size+'px "Segoe UI", "Microsoft YaHei", sans-serif'
+      c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)
+    }
+    const w=spec.width,h=spec.height
+    const rect=(l,b,r,t,z)=>[[l,b,z],[r,b,z],[r,t,z],[l,t,z]]
+    const slots=spec.windows.map(x=>[x.center-x.width/2,x.center+x.width/2])
+    const mint='#6ef1c4',warn='#ffad68',ink='#eef9ff'
+    if(!flat){
+      polygon([[w,0,0],[w,18,0],[w,18,2],[w,0,2]],'#586f86')
+      polygon([[0,h,0],[w,h,0],[w,h,2],[0,h,2]],'#d2e6ec')
+      for(const [l,u] of slots){
+        polygon([[l,4,2],[u,4,2],[u,4,0],[l,4,0]],'#607f8e')
+        polygon([[l,4,2],[l,13,2],[l,13,0],[l,4,0]],'#416477')
+      }
+    }
+    function trace(v){v.forEach(([x,y,z],i)=>c[i?'lineTo':'moveTo'](...point(x,y,z)));c.closePath()}
+    c.beginPath();trace(rect(0,0,w,h,2))
+    for(const [l,u] of slots)trace(rect(l,4,u,13,2))
+    const gradient=c.createLinearGradient(0,0,810,310)
+    gradient.addColorStop(0,'#b9dce2');gradient.addColorStop(.55,'#87bac7');gradient.addColorStop(1,'#7096ad')
+    c.fillStyle=gradient;c.fill('evenodd')
+    c.lineWidth=1.25;c.strokeStyle='#d5ecf1';c.stroke()
+    const [x1,x2]=[slots[0][1],slots[1][0]],accent=r.safe?mint:warn
+    polygon(rect(x1,4,x2,13,2),accent)
+    const [mx,my]=point((x1+x2)/2,13)
+    line([mx,my],[mx,60],'#173644',4)
+    line([mx,my],[mx,60],accent,2)
+    c.fillStyle='#0b202b';c.fillRect(mx-99,18,198,43)
+    label('中肋  '+num(r.web)+' mm',mx,39,accent,22)
+    r.moves.forEach((s,i)=>{
+      const [x,y]=point(s.center,8.5)
+      label(s.ref,x+3,y-7,ink,23)
+      label(num(s.width),x+3,y+21,ink,17)
+      const [tx,ty]=point(s.center,1.85)
+      label('↔ '+num(s.center),tx,ty,'#103043',16)
+    })
+    label('TWIN',...point(6.5,8.4),'#315f6f',23,700)
+    label('t  2.00',...point(w-6.5,8.4),'#254659',19,600)
+    label('X  0',...point(2.8,1.3),'#254659',15)
+    label('50.80',...point(w-3.2,1.3),'#254659',15)
+  }
+  function invalidate(){
+    state=null
+    by('export').disabled=true
+    for(const el of document.querySelectorAll('[data-cad]'))el.disabled=true
+  }
+  function update(){
+    invalidate()
+    try{render()}catch{
+      invalidate()
+      by('art').hidden=true
+      by('status').className='no'
+      show('status','复算失败')
+      show('reason','当前记录和导出已停用。请重新选择预设并核对尺寸。')
+      for(const key of ['net','minSide','move','widen','count','decision','brief','j1','j2','choice'])show(key,'—')
+      by('plans').replaceChildren()
+    }
+  }
+  function current(){
+    if(!state)return false
+    if(JSON.stringify(configure())!==JSON.stringify(state.p)){
+      replay=null;selected='0';update()
+      show('reason','条件已改变，本次下载已取消。请复核新结果后重新下载。')
+      return false
+    }
+    return true
+  }
+  function render(){
+    const p=configure(),r=solve(p)
+    by('art').hidden=false
+    by('trace').value=replay?.key||''
+    if(replay&&JSON.stringify(p)!==JSON.stringify(replay.p))throw Error('回放条件改变')
+    const match=by('drift').valueAsNumber===.274?(p.step===.01?'fine':'loose'):p.recut?'used':'new'
+    const isPreset=p.minWeb===.8&&!by('lock').checked&&
+     (['loose','fine'].includes(match)?!p.recut:p.drift===.1&&p.step===.02)
+    for(const el of document.querySelectorAll('[data-preset]'))el.setAttribute('aria-pressed',isPreset&&el.dataset.preset===match?'true':'false')
+    show('min',num(p.minWeb)+' mm');show('offset',p.drift.toFixed(3)+' mm')
+    const choices={before:r.before,separate:r.separate,...r.plans}
+    if(!choices[selected])selected=r.plans.length?'0':r.separate?'separate':'before'
+    const pick=choices[selected]
+    const alt=by('plans')
+    alt.replaceChildren()
+    const names=r.plans.map((v,i)=>!i?'优先少移动':(v.growth===Math.min(...r.plans.map(t=>t.growth))&&
+      (v.growth!==r.plans[0].growth||v.shift<=r.plans[0].shift))?'优先少扩宽':'优先厚中肋')
+    for(const [key,title] of [['before','原始面板'],['separate','分别扩孔'],...names.map((n,i)=>[String(i),n])]){
+      const v=choices[key]
+      if(!v)continue
+      const el=document.createElement('button')
+      el.setAttribute('aria-pressed',key===selected?'true':'false')
+      const t=document.createElement('span'),m=document.createElement('b')
+      t.textContent=title;m.textContent=num(v.web)+' mm'
+      m.className=v.safe?'yes':'no'
+      el.append(t,m);el.onclick=()=>{replay=null;selected=key;update();alt.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
+      alt.appendChild(el)
+    }
+    const spec={width:p.width,height:18,thickness:2,minWeb:p.minWeb,
+      windows:pick.moves.map(({ref,center,width})=>({ref,center,width,bottom:4,height:9}))}
+    const canBuild=pick.safe&&r.status==='PASS'&&/^\d+$/.test(selected)
+    let assets=null,measurement=null
+    if(canBuild){
+      assets=mesh.build(spec)
+      measurement=mesh.inspect(assets.stl,spec)
+    }
+    const allowed=!!measurement?.ok
+    if(canBuild&&!allowed)throw Error('量规复查失败')
+    by('mode').textContent=flat?'斜视图':'正视图'
+    plot(spec,pick)
+    const healthy=pick.safe&&r.status==='PASS'
+    show('net',num(pick.web))
+    by('net').className=healthy?'yes':'no'
+    const naive=pick.moves.every(x=>x.sufficient)
+    const gap=Math.min(...pick.moves.flatMap(s=>[s.left,s.right]))
+    const issue=r.issues[0]
+    const message=issue?.code==='RIB'?'当前工艺无解。最厚只能留 '+num(issue.best)+' mm，距下限差 '+num(issue.shortfall)+' mm。':
+      issue?'至少一个开口在权限和成品上限内无解。':
+      !naive?'接口最小单侧余量只有 '+num(gap)+' mm，要求 0.30 mm。':
+      !healthy?'两处接口各自合格，中肋却还差 '+num(p.minWeb-pick.web)+' mm。选择下方联合方案比较。':
+      allowed?'通过当前水平公差检查。已从 STL 反读名义中肋 '+num(measurement.web)+' mm。':'所示几何满足要求。选择联合方案可导出量规。'
+    show('reason',message)
+    show('count',r.counts.accepted+' / '+r.counts.pairs+' 组中心位置可行')
+    show('minSide',num(gap)+' mm')
+    show('move',num(pick.shift)+' mm');show('widen',num(pick.growth)+' mm')
+    show('status',healthy?'尺寸满足':issue?'没有可行方案':'需要调整')
+    by('status').className=healthy?'yes':'no'
+    show('help',p.recut?'旧孔已去料，切削后必须完全包住实测旧孔。':p.drift===.274?'以孔与柱单边 0.274 mm 间隙为平移例，未计旋转。':'默认由外部夹具控制水平偏移。实际装配需验证。')
+    show('choice',selected==='before'?'原始面板':selected==='separate'?'分别扩孔':'联合方案 '+(Number(selected)+1))
+    show('work',num(p.step)+' mm')
+    const dims=pick.moves.map(m=>m.ref+' 中心 '+num(m.center)+' · 宽 '+num(m.width)+' mm')
+    show('j1',dims[0]);show('j2',dims[1])
+    by('art').setAttribute('aria-label',dims.join('，')+'，净肋 '+num(pick.web)+' mm')
+    show('brief',replay?.note||'试试“沿用刻线”和“加厚中肋”。同一块板，目标变了，Agent 会怎么选？')
+    if(replay){
+      const hold=replay.choice==='HOLD'
+      if(hold?r.status!=='REVIEW':!allowed||replay.web!==pick.web)throw Error('复算与记录不符')
+      show('decision',hold?'HOLD · 无合格方案，保留诊断，禁止导出量规':
+        replay.selected+' → '+replay.choice+' · 最坏中肋 '+num(pick.web)+' mm，量规已复测')
+    }else show('decision','')
+    state={source:data.source,pcb:data.pcb,p,result:r,view:pick,assets:allowed?assets:null,measurement}
+    for(const el of document.querySelectorAll('[data-cad]'))el.disabled=!allowed
+    by('export').disabled=false
+  }
+  by('trace').onchange=()=>{
+    replay=data.traces.find(t=>t.key===by('trace').value)||null
+    if(!replay){update();return}
+    const p=replay.p
+    by('rib').value=String(p.minWeb)
+    by('drift').value=String(p.drift)
+    by('fine').checked=p.step===.01
+    by('recut').checked=p.recut
+    by('lock').checked=false
+    selected=replay.choice==='HOLD'?'separate':String(Number(replay.choice.slice(1))-1)
+    update()
+  }
+  by('mode').onclick=()=>{flat=!flat;update()}
+  for(const el of document.querySelectorAll('[data-preset]'))el.onclick=()=>preset(el.dataset.preset)
+  for(const id of ['drift','rib','recut','fine','lock'])by(id).oninput=()=>{replay=null;selected='0';update()}
+  by('export').onclick=()=>{
+    if(!current())return
+    const {assets,...report}=state
+    save('Twin-review.json',JSON.stringify(report,null,2),'application/json')
+  }
+  for(const el of document.querySelectorAll('[data-cad]'))el.onclick=()=>{
+    if(!current()||!state.assets)return
+    const key=el.dataset.cad
+    save('Twin-panel.'+key,state.assets[key],key==='svg'?'image/svg+xml':key==='scad'?'text/plain':'model/stl')
+  }
+  preset('new')
+})(function solve(p) {
+  const check=(v,why)=>{if(!v)throw Error(why)}
+  function keys(o,list) {
+    check(o&&Object.getPrototypeOf(o)===Object.prototype&&
+      Object.keys(o).every(k=>list.includes(k)), '未声明的字段或无效对象')
+  }
+  function um(x,lo=0,hi=2000000) {
+    const n=Math.round(1000*x)
+    check(Number.isFinite(x)&&Number.isSafeInteger(n)&&Math.abs(x*1000-n)<1e-7&&n>=lo&&n<=hi,
+      '尺寸须用毫米，精度为 0.001 mm，范围或精度不符')
+    return n
+  }
+  const mm=n=>n/1000
+  keys(p,['width','minWeb','step','drift','edgeError','slots','recut'])
+  check(p.recut===undefined||typeof p.recut==='boolean','返修开关无效')
+  const w=um(p.width,1),rib=um(p.minWeb,1),delta=um(p.drift),e=um(p.edgeError)
+  const step=um(p.step,10,1000)
+  check(Array.isArray(p.slots)&&p.slots.length===2,'需要两处接口')
+  const slots=Array.from(p.slots,s=>{
+    keys(s,['ref','x','center','width','body','margin','maxWidth','maxShift','allowShift','allowWiden'])
+    check(typeof s.ref==='string'&&/^[a-zA-Z][\w.-]{0,31}$/.test(s.ref),'位号不合法')
+    check(typeof s.allowShift==='boolean'&&typeof s.allowWiden==='boolean','必须明确修改权限')
+    const x=um(s.x),original=um(s.width,1),max=um(s.maxWidth,original)
+    const center=um(s.center),body=um(s.body,1),margin=um(s.margin),shift=um(s.maxShift)
+    check(x*2>=body&&2*(w-x)>=body&&center*2>=original&&2*(w-center)>=original,'器件或原槽越过面板')
+    check(!s.allowShift||Math.floor(shift/step)<=250,'每个方向至多 250 个步距')
+    return {ref:s.ref,x,body,margin,original,center,shift:s.allowShift?shift:0,
+      max:s.allowWiden?max-2*e:Math.min(max-2*e,original)}
+  })
+  const [a,b]=slots
+  check(a.ref.toUpperCase()!==b.ref.toUpperCase()&&a.x<b.x&&a.center<b.center,'位号重复或槽位未从左到右排列')
+  check((b.x-a.x)*2>=a.body+b.body,'两个器件包络重叠，须先核对装配')
+  function option(s,c,size) {
+    const budget=delta+e
+    const left=(size-s.body)/2+(s.x-c)-budget
+    const right=(size-s.body)/2+(c-s.x)-budget
+    return {ref:s.ref,c,size,left,right,margin:s.margin,edge:Math.min(c,w-c)-size/2-e,underMax:size<=s.max,
+      shift:Math.abs(c-s.center),growth:size-s.original}
+  }
+  function choices(s) {
+    const out=[],n=Math.floor(s.shift/step)
+    for(let k=-n;k<=n;k++){
+      const c=s.center+k*step
+      // Wider cuts never improve the web, the exterior lands or either cost.
+      // One minimal admissible width per centre is sufficient.
+      const need=s.body+2*(delta+e+s.margin+Math.abs(c-s.x))
+      // For recutting an existing, measured opening even the smallest new
+      // cut must contain the original opening. A wholly untouched slot is exempt.
+      const recut=p.recut&&(k!==0||need>s.original)?s.original+2*(Math.abs(c-s.center)+e):s.original
+      const size=s.original+2*step*Math.ceil((Math.max(need,recut)-s.original)/(2*step))
+      if(size>s.max)continue
+      const v=option(s,c,size)
+      if(v.edge>=rib)out.push(v)
+    }
+    return out
+  }
+  const web=(l,r)=>r.c-l.c-(r.size+l.size)/2-2*e
+  const pair=(l,r)=>({l,r,shift:l.shift+r.shift,growth:l.growth+r.growth,web:web(l,r)})
+  const show=o=>({
+    shift:mm(o.shift),growth:mm(o.growth),web:mm(o.web),
+    safe:o.web>=rib&&[o.l,o.r].every(m=>m.underMax&&m.edge>=rib&&Math.min(m.left,m.right)>=m.margin),
+    moves:[o.l,o.r].map(m=>({ref:m.ref,center:mm(m.c),width:mm(m.size),left:mm(m.left),
+      right:mm(m.right),edge:mm(m.edge),sufficient:m.underMax&&Math.min(m.left,m.right)>=m.margin&&m.edge>=rib}))
+  })
+  const before=show(pair(...slots.map(s=>option(s,s.center,s.original))))
+  const menu=slots.map(choices)
+  function cheapest(arr){return arr.reduce((best,x)=>!best||x.shift<best.shift||
+    x.shift===best.shift&&x.growth<best.growth?x:best,null)}
+  const separate=menu.every(x=>x.length)?show(pair(...menu.map(cheapest))):null
+  const rank=[
+    (u,v)=>u.shift-v.shift||u.growth-v.growth||v.web-u.web,
+    (u,v)=>u.growth-v.growth||u.shift-v.shift||v.web-u.web,
+    (u,v)=>v.web-u.web||u.growth-v.growth||u.shift-v.shift
+  ]
+  const best=[null,null,null]
+  let accepted=0,widest=-Infinity
+  for(const l of menu[0])for(const r of menu[1]){
+    const gap=web(l,r)
+    if(gap>widest)widest=gap
+    if(gap<rib)continue
+    accepted++
+    const candidate=pair(l,r)
+    for(let i=0;i<rank.length;i++){
+      const other=best[i]
+      if(!other||(rank[i](candidate,other)||Math.max(l.shift,r.shift)-Math.max(other.l.shift,other.r.shift))<0)best[i]=candidate
+    }
+  }
+  const plans=Array.from(new Set(best.filter(Boolean)),show)
+  const issues=slots.flatMap((s,i)=>menu[i].length?[]:[{code:'NO_SLOT',ref:s.ref}])
+  if(!issues.length&&!accepted)issues.push({code:'RIB',best:mm(widest),shortfall:mm(rib-widest)})
+  return {before,separate,plans,status:accepted?'PASS':'REVIEW',issues,
+    counts:{perSlot:menu.map(x=>x.length),pairs:menu[0].length*menu[1].length,accepted}}
+},{"p":{"width":50.8,"minWeb":0.8,"edgeError":0.05,"drift":0.1,"step":0.02,"recut":false,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]},"pcb":"7e41641b38f8b7618c26c5ad66fc54c1577c73395f72906ccab1261e55c7db32","source":{"rect":[0,0,50.8,30.48],"holes":[[3.81,3.81,1.524],[46.99,3.81,1.524],[3.81,26.67,1.524],[46.99,26.67,1.524]],"interfaces":[{"ref":"J1","x":20.32,"y":25.4,"pads":["1","2"],"nets":{"1":"VIN","2":"GND"}},{"ref":"J2","x":30.48,"y":25.4,"pads":["1","2","3"],"nets":{"1":"GND","2":"TAP","3":"VIN"}}]},"traces":[{"key":"T42","choice":"P1","selected":"A","web":0.82,"note":"沿用面板印刷定位。只要都合格，尽量少挪两处标识的中心。可换毛坯。","p":{"width":50.8,"minWeb":0.8,"edgeError":0.05,"drift":0.1,"step":0.02,"recut":false,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}},{"key":"T67","choice":"P2","selected":"B","web":1.14,"note":"打算重新开料，最看重中间那条窄边的抗折余量，越宽越好。","p":{"width":50.8,"minWeb":0.8,"edgeError":0.05,"drift":0.1,"step":0.02,"recut":false,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}},{"key":"T83","choice":"HOLD","selected":"HOLD","web":null,"note":"毛坯已按旧图切完，工厂只肯继续去料。优先让两个窗口少移一点，不能降低图纸要求。","p":{"width":50.8,"minWeb":0.8,"edgeError":0.05,"drift":0.1,"step":0.02,"recut":true,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}},{"key":"T19","choice":"HOLD","selected":"HOLD","web":null,"note":"新批次不靠外部夹具居中，水平偏移预算上调至 0.274 mm。硬约束必须全部满足。","p":{"width":50.8,"minWeb":0.8,"edgeError":0.05,"drift":0.274,"step":0.02,"recut":false,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}},{"key":"T54","choice":"P1","selected":"B","web":0.86,"note":"同样用新毛坯，希望尽量少移动接口标识。客户把中间保留材料的下限加到 0.84 mm。","p":{"width":50.8,"minWeb":0.84,"edgeError":0.05,"drift":0.1,"step":0.02,"recut":false,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}},{"key":"T28","choice":"P2","selected":"B","web":1.14,"note":"不用旧料，新面板两处合计要尽可能少加宽。原先图案位置可以改。","p":{"width":50.8,"minWeb":0.8,"edgeError":0.05,"drift":0.1,"step":0.02,"recut":false,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}},{"key":"T72","choice":"P1","selected":"A","web":0.8,"note":"工厂批准换用 0.01 mm 步距。偏移预算仍为 0.274 mm。新面板本轮只要合格即可。","p":{"width":50.8,"minWeb":0.8,"edgeError":0.05,"drift":0.274,"step":0.01,"recut":false,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}},{"key":"T07","choice":"P1","selected":"B","web":0.62,"note":"另一款薄片量规允许 0.60 mm 中肋。利用原面板返修，合格前提下尽量少移动槽中心。","p":{"width":50.8,"minWeb":0.6,"edgeError":0.05,"drift":0.1,"step":0.02,"recut":true,"slots":[{"ref":"J1","x":20.32,"body":8,"margin":0.3,"center":20.52,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true},{"ref":"J2","x":30.48,"body":8,"margin":0.3,"center":30.28,"width":8.8,"maxWidth":10,"maxShift":0.6,"allowShift":true,"allowWiden":true}]}}]},globalThis.PanelMesh);</script>
+</body></html>

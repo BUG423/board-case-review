@@ -8,11 +8,19 @@
 :root{color-scheme:dark;--mint:#71efcb;--fg:#edf3fb;--muted:#b5c7d7;--line:#304353}
 *{box-sizing:border-box}body{margin:0;background:#081521;color:var(--fg);font:16px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{width:min(1280px,92%);margin:auto}nav,footer,.controls{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}nav,footer{border-bottom:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:14px}nav strong{color:var(--mint);font:700 15px monospace;letter-spacing:.08em}a{color:var(--mint);text-underline-offset:4px}h1{font-size:clamp(24px,3.25vw,42px);line-height:1.3;margin:28px 0 10px;letter-spacing:.01em}p{margin:0 0 16px;color:var(--muted)}.panel{display:grid;grid-template-columns:minmax(0,3.3fr) minmax(265px,1fr);gap:24px;align-items:start}video{display:block;width:100%;aspect-ratio:16/9;background:#03090f;box-shadow:0 0 0 1px var(--line);border-radius:7px}.controls{font-size:14px;color:var(--muted);padding:12px 0}aside{padding:0 0 0 22px;border-left:1px solid var(--line)}h2{font-size:19px;margin:0 0 12px}button{color:var(--fg);font:inherit;background:transparent;border:0;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;cursor:pointer;width:100%;padding:13px 4px;text-align:left;font-size:15px}button span{color:var(--mint);font:14px monospace}button:hover,button[aria-current=true]{background:#143344}button:focus-visible,a:focus-visible{outline:3px solid #ffbc77;outline-offset:2px}
 .cta{display:block;background:var(--mint);color:#052c2b;font-weight:700;text-decoration:none;text-align:center;padding:11px;border-radius:5px;margin:18px 0 10px}aside p{font-size:14px}.proof{border-top:1px solid var(--line);margin-top:20px;padding:22px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}article{padding-right:15px}article p{font-size:15px}footer{border-top:1px solid var(--line);border-bottom:none;margin-bottom:20px}small{color:var(--muted)}@media(max-width:900px){.panel,.proof{grid-template-columns:1fr;gap:10px}aside{border:0;padding:0}nav,footer{gap:6px}h1{margin-top:22px}article{padding:0}.controls{gap:6px}}
+.twin{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin:18px 0 24px;padding:14px 18px;border-radius:8px;background:#0c2936;border:1px solid #31525d}
+.twin strong{font-size:17px}.twin small{display:block}.twin a{padding:8px 13px;display:inline-block;text-decoration:none;border-radius:5px;border:1px solid #4c928a;font-weight:600}
+.twin div:first-child{flex:1 1 320px}.twin div:last-child{display:flex;gap:10px;flex-wrap:wrap;font-size:15px}.twin a:first-child{background:var(--mint);color:#04282c}.twin a:hover{text-decoration:underline}
 </style></head>
 <body><main>
 <nav><strong>BOARD / CASE</strong><span>#嘉立创EDA AI生态热身赛</span><a href="https://github.com/BUG423/board-case-review">GitHub 源码 ↗</a></nav>
 <h1>嘉立创EDA 自绘封装与板壳协同检查 Agent</h1>
 <p>窗口比器件宽 1 mm，为什么左边只剩 0.10 mm？跟着一块原生样板，从板上坐标和装配约束走到公差复核。</p>
+<section class="twin" aria-label="双接口补充案例">
+<div><strong>两个窗口各自合格，合起来还剩多少材料？</strong>
+<small>1 月 2 日补充 · 回放八次选择，再松开夹具看干涉。仅使用合成教学板。</small></div>
+<div><a href="twin.html">试算双窗 →</a><a href="explosion.html">拆看三维装配 →</a></div>
+</section>
 <section class="panel"><div>
 <video id="movie" controls playsinline preload="metadata" poster="poster.jpg" aria-label="板壳协同检查，时长两分零八秒" src="walkthrough.mp4">
 <track label="中文" kind="subtitles" srclang="zh" src="walkthrough.zh-CN.vtt"></video>
